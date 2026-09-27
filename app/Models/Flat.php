@@ -19,6 +19,11 @@ class Flat extends Model
         'bedrooms',
         'bathrooms',
         'balconies',
+        'electricity_meter_no',
+        'electricity_card_no',
+        'water_meter_no',
+        'gas_meter_no',
+        'gas_card_no',
         'rent_cost',
         'status',
         'description',
@@ -54,6 +59,11 @@ class Flat extends Model
     public function maintenances(): HasMany
     {
         return $this->hasMany(Maintenance::class);
+    }
+
+    public function advanceInvoices(): HasMany
+    {
+        return $this->hasMany(AdvanceInvoice::class);
     }
 
     public function scopeVacant(Builder $query): Builder

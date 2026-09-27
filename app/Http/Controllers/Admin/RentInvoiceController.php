@@ -102,18 +102,21 @@ class RentInvoiceController extends Controller
             return back()->with('error', "An invoice for Flat {$lease->flat?->flat_number} for {$data['billing_month']} already exists.");
         }
 
-        $rent = (float) $data['rent_amount'];
+        // Fixed rent from lease agreement
+        $rent = (float) $lease->agreed_monthly_rent;
         $water = (float) ($data['water_bill'] ?? 0);
         $service = (float) ($data['service_charge'] ?? 0);
         $gas = (float) ($data['gas_bill'] ?? 0);
         $gasType = $data['gas_type'] ?? 'prepaid';
         $electricity = (float) ($data['electricity_bill'] ?? 0);
         $electricityType = $data['electricity_type'] ?? 'prepaid';
+        $internet = (float) ($data['internet_bill'] ?? 0);
+        $guard = (float) ($data['guard_bill'] ?? 0);
         $other = (float) ($data['other_charges'] ?? 0);
         $advance = (float) ($data['advance_adjustment'] ?? 0);
         $discount = (float) ($data['discount'] ?? 0);
 
-        $totalUtility = $water + $service + $gas + $electricity;
+        $totalUtility = $water + $service + $gas + $electricity + $internet + $guard;
         $totalPayable = max(0, $rent + $totalUtility + $other - $advance - $discount);
 
         $monthStr = str_replace('-', '', $data['billing_month']);
@@ -132,6 +135,8 @@ class RentInvoiceController extends Controller
             'gas_type' => $gasType,
             'electricity_bill' => $electricity,
             'electricity_type' => $electricityType,
+            'internet_bill' => $internet,
+            'guard_bill' => $guard,
             'utility_charges' => $totalUtility,
             'other_charges' => $other,
             'other_charges_description' => $data['other_charges_description'] ?? null,
@@ -194,8 +199,10 @@ class RentInvoiceController extends Controller
                 $service = $overrideService !== null ? $overrideService : (float) ($lease->default_service_charge ?? 3500.00);
                 $gasType = $lease->default_gas_type ?? 'prepaid';
                 $electricityType = $lease->default_electricity_type ?? 'prepaid';
+                $internet = (float) ($lease->default_internet_bill ?? 0.00);
+                $guard = (float) ($lease->default_guard_bill ?? 0.00);
 
-                $totalUtility = $water + $service;
+                $totalUtility = $water + $service + $internet + $guard;
                 $totalPayable = max(0, $rent + $totalUtility + $other);
 
                 RentInvoice::create([
@@ -210,6 +217,8 @@ class RentInvoiceController extends Controller
                     'gas_type' => $gasType,
                     'electricity_bill' => 0.00,
                     'electricity_type' => $electricityType,
+                    'internet_bill' => $internet,
+                    'guard_bill' => $guard,
                     'utility_charges' => $totalUtility,
                     'other_charges' => $other,
                     'other_charges_description' => null,

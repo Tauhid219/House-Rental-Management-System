@@ -29,6 +29,8 @@ interface InvoiceDetailProps {
         gas_type?: string;
         electricity_bill?: number | string;
         electricity_type?: string;
+        internet_bill?: number | string;
+        guard_bill?: number | string;
         utility_charges: number | string;
         other_charges: number | string;
         other_charges_description?: string | null;
@@ -57,6 +59,11 @@ interface InvoiceDetailProps {
                 floor: string;
                 size_sqft: number;
                 bedrooms: number;
+                electricity_meter_no?: string;
+                electricity_card_no?: string;
+                water_meter_no?: string;
+                gas_meter_no?: string;
+                gas_card_no?: string;
             };
         };
         payments?: PaymentRecord[];
@@ -89,6 +96,8 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
     const gasType = invoice.gas_type || 'prepaid';
     const electricityBill = Number(invoice.electricity_bill || 0);
     const electricityType = invoice.electricity_type || 'prepaid';
+    const internetBill = Number(invoice.internet_bill || 0);
+    const guardBill = Number(invoice.guard_bill || 0);
     const otherCharges = Number(invoice.other_charges || 0);
     const advanceAdjustment = Number(invoice.advance_adjustment || 0);
     const discount = Number(invoice.discount || 0);
@@ -141,6 +150,18 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                         <span>{invoice.lease?.start_date || 'N/A'}</span>
                     </div>
                 </div>
+
+                <div className="flex flex-wrap justify-between border-t border-dotted border-slate-300 pt-1 text-[9.5px] text-slate-700 print:text-black">
+                    <span>
+                        <strong>⚡ Elec Meter:</strong> {invoice.lease?.flat?.electricity_meter_no || 'Prepaid'}
+                    </span>
+                    <span>
+                        <strong>💧 Water Meter:</strong> {invoice.lease?.flat?.water_meter_no || 'Assigned'}
+                    </span>
+                    <span>
+                        <strong>🔥 Gas Meter:</strong> {invoice.lease?.flat?.gas_meter_no || 'Prepaid'}
+                    </span>
+                </div>
             </div>
 
             {/* Financial Line Items Table */}
@@ -155,7 +176,7 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                     </thead>
                     <tbody className="divide-y divide-slate-200 print:divide-black">
                         <tr>
-                            <td className="py-1">Apartment Rent</td>
+                            <td className="py-1">Apartment Rent (Fixed)</td>
                             <td className="py-1 text-center text-slate-400">—</td>
                             <td className="py-1 text-right font-mono font-bold">৳{rentAmount.toLocaleString()}</td>
                         </tr>
@@ -181,6 +202,20 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                             <td className="py-1 text-center text-slate-400">—</td>
                             <td className="py-1 text-right font-mono font-bold">৳{serviceCharge.toLocaleString()}</td>
                         </tr>
+                        {internetBill > 0 && (
+                            <tr>
+                                <td className="py-1">Internet Bill</td>
+                                <td className="py-1 text-center text-slate-400">—</td>
+                                <td className="py-1 text-right font-mono font-bold">৳{internetBill.toLocaleString()}</td>
+                            </tr>
+                        )}
+                        {guardBill > 0 && (
+                            <tr>
+                                <td className="py-1">Guard Bill</td>
+                                <td className="py-1 text-center text-slate-400">—</td>
+                                <td className="py-1 text-right font-mono font-bold">৳{guardBill.toLocaleString()}</td>
+                            </tr>
+                        )}
                         {otherCharges > 0 && (
                             <tr>
                                 <td className="py-1">{invoice.other_charges_description || 'Other Charges / Shop Rent'}</td>
@@ -515,6 +550,30 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                                         ৳{serviceCharge.toLocaleString()}
                                     </td>
                                 </tr>
+                                {internetBill > 0 && (
+                                    <tr>
+                                        <td className="px-4 py-3 font-mono print:px-2.5 print:py-1.5">6</td>
+                                        <td className="px-4 py-3 print:px-2.5 print:py-1.5">
+                                            <span className="block font-bold text-slate-900 dark:text-white print:text-slate-900">Internet Bill</span>
+                                        </td>
+                                        <td className="px-4 py-3 text-center text-slate-400">—</td>
+                                        <td className="px-4 py-3 text-right font-semibold print:px-2.5 print:py-1.5">
+                                            ৳{internetBill.toLocaleString()}
+                                        </td>
+                                    </tr>
+                                )}
+                                {guardBill > 0 && (
+                                    <tr>
+                                        <td className="px-4 py-3 font-mono print:px-2.5 print:py-1.5">7</td>
+                                        <td className="px-4 py-3 print:px-2.5 print:py-1.5">
+                                            <span className="block font-bold text-slate-900 dark:text-white print:text-slate-900">Guard Bill</span>
+                                        </td>
+                                        <td className="px-4 py-3 text-center text-slate-400">—</td>
+                                        <td className="px-4 py-3 text-right font-semibold print:px-2.5 print:py-1.5">
+                                            ৳{guardBill.toLocaleString()}
+                                        </td>
+                                    </tr>
+                                )}
                                 {otherCharges > 0 && (
                                     <tr>
                                         <td className="px-4 py-3 font-mono print:px-2.5 print:py-1.5">6</td>

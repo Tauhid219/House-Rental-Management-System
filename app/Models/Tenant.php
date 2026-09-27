@@ -15,6 +15,11 @@ class Tenant extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'spouse_name',
+        'spouse_nid',
+        'spouse_phone',
+        'children',
+        'adult_members',
         'nid_passport',
         'phone',
         'email',
@@ -22,13 +27,18 @@ class Tenant extends Model
         'photo_path',
         'nid_doc_path',
         'occupation',
+        'job_office_name',
+        'job_office_address',
         'family_members',
+        'present_address',
         'permanent_address',
         'status',
     ];
 
     protected $casts = [
         'family_members' => 'integer',
+        'children' => 'array',
+        'adult_members' => 'array',
     ];
 
     public function user(): BelongsTo
@@ -49,6 +59,11 @@ class Tenant extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(RentInvoice::class);
+    }
+
+    public function advanceInvoices(): HasMany
+    {
+        return $this->hasMany(AdvanceInvoice::class);
     }
 
     public function payments(): HasMany

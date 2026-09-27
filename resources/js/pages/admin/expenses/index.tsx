@@ -2,12 +2,13 @@ import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, router } from '@inertiajs/react';
-import { Coins, Edit, ExternalLink, FileText, Filter, PlusCircle, Search, Trash2, Users, Wrench, Zap } from 'lucide-react';
+import { Building2, Coins, Edit, ExternalLink, FileText, Filter, PlusCircle, Printer, Search, Trash2, Users, Wrench, Zap } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface Expense {
     id: number;
     category: 'maintenance' | 'utility' | 'salary' | 'tax' | 'others';
+    expense_type: 'direct' | 'indirect';
     title: string;
     amount: string | number;
     expense_date: string;
@@ -26,10 +27,13 @@ interface Props {
     filters: {
         search?: string;
         category?: string;
+        expense_type?: string;
         month?: string;
     };
     stats: {
         total_expenses: number;
+        direct_total: number;
+        indirect_total: number;
         salary_total: number;
         utility_total: number;
         maintenance_total: number;
@@ -40,6 +44,7 @@ interface Props {
 export default function ExpenseIndex({ expenses, filters, stats }: Props) {
     const [search, setSearch] = useState(filters.search || '');
     const [category, setCategory] = useState(filters.category || 'all');
+    const [expenseType, setExpenseType] = useState(filters.expense_type || 'all');
     const [month, setMonth] = useState(filters.month || '');
 
     const handleFilter = (e: React.FormEvent) => {
@@ -49,6 +54,7 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
             {
                 search,
                 category,
+                expense_type: expenseType,
                 month,
             },
             {
@@ -90,14 +96,29 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
 
             {/* Small Boxes Row */}
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <AdminSmallBox variant="danger" value={`৳ ${stats.total_expenses.toLocaleString()}`} label="Total Operational Outflow" icon={Coins} />
-                <AdminSmallBox variant="info" value={`৳ ${stats.salary_total.toLocaleString()}`} label="Staff Salaries (Guards/Care)" icon={Users} />
-                <AdminSmallBox variant="warning" value={`৳ ${stats.utility_total.toLocaleString()}`} label="Utilities (Power/Gen Fuel)" icon={Zap} />
                 <AdminSmallBox
-                    variant="primary"
-                    value={`৳ ${stats.maintenance_total.toLocaleString()}`}
-                    label="Repairs & Lift Servicing"
+                    variant="danger"
+                    value={`৳ ${stats.total_expenses.toLocaleString()}`}
+                    label="Total Operational Outflow"
+                    icon={Coins}
+                />
+                <AdminSmallBox
+                    variant="info"
+                    value={`৳ ${(stats.direct_total ?? 0).toLocaleString()}`}
+                    label="Direct Expenses (Statement #1)"
                     icon={Wrench}
+                />
+                <AdminSmallBox
+                    variant="warning"
+                    value={`৳ ${(stats.indirect_total ?? 0).toLocaleString()}`}
+                    label="Indirect Expenses (Statement #2)"
+                    icon={Building2}
+                />
+                <AdminSmallBox
+                    variant="success"
+                    value={`৳ ${stats.salary_total.toLocaleString()}`}
+                    label="Staff Salaries & Caretaker"
+                    icon={Users}
                 />
             </div>
 
@@ -106,26 +127,54 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                 title="Building Overhead & Expense Ledger"
                 icon={Coins}
                 headerAction={
-                    <Link
-                        href="/admin/expenses/create"
-                        className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-                    >
-                        <PlusCircle size={14} />
-                        <span>Record New Expense</span>
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                            href={`/admin/expenses/direct-invoice${month ? `?month=${month}` : ''}`}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-indigo-300 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-xs hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300"
+                        >
+                            <FileText size={13} />
+                            <span>Direct Invoice #1</span>
+                        </Link>
+                        <Link
+                            href={`/admin/expenses/indirect-invoice${month ? `?month=${month}` : ''}`}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-purple-300 bg-purple-50 px-2.5 py-1.5 text-xs font-semibold text-purple-700 shadow-xs hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-950/40 dark:text-purple-300"
+                        >
+                            <FileText size={13} />
+                            <span>Indirect Invoice #2</span>
+                        </Link>
+                        <Link
+                            href="/admin/expenses/create"
+                            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                        >
+                            <PlusCircle size={14} />
+                            <span>Record New Expense</span>
+                        </Link>
+                    </div>
                 }
             >
                 {/* Search and Filters */}
                 <form onSubmit={handleFilter} className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-12">
-                    <div className="relative sm:col-span-5">
+                    <div className="relative sm:col-span-4">
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search by expense title or notes..."
+                            placeholder="Search by title, item or notes..."
                             className="w-full rounded-md border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                         />
                         <Search className="absolute top-2.5 left-2.5 text-slate-400" size={15} />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                        <select
+                            value={expenseType}
+                            onChange={(e) => setExpenseType(e.target.value)}
+                            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                        >
+                            <option value="all">All Statements</option>
+                            <option value="direct">Direct Only (Stmt #1)</option>
+                            <option value="indirect">Indirect Only (Stmt #2)</option>
+                        </select>
                     </div>
 
                     <div className="sm:col-span-3">
@@ -143,7 +192,7 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                         </select>
                     </div>
 
-                    <div className="sm:col-span-3">
+                    <div className="sm:col-span-2">
                         <input
                             type="month"
                             value={month}
@@ -168,6 +217,7 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                         <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold tracking-wider text-slate-600 uppercase dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
                             <tr>
                                 <th className="px-4 py-3">Expense Details</th>
+                                <th className="px-4 py-3">Statement Type</th>
                                 <th className="px-4 py-3">Category</th>
                                 <th className="px-4 py-3">Date</th>
                                 <th className="px-4 py-3 text-right">Amount</th>
@@ -178,7 +228,7 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {expenses.data.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="py-8 text-center text-slate-400">
+                                    <td colSpan={7} className="py-8 text-center text-slate-400">
                                         No expense transactions found.
                                     </td>
                                 </tr>
@@ -188,6 +238,17 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                                         <td className="px-4 py-3">
                                             <span className="block font-semibold text-slate-900 dark:text-white">{item.title}</span>
                                             {item.notes && <span className="mt-0.5 line-clamp-1 text-[11px] text-slate-400">{item.notes}</span>}
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap">
+                                            {item.expense_type === 'indirect' ? (
+                                                <span className="inline-flex items-center rounded-md border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-700 dark:border-purple-800 dark:bg-purple-950/40 dark:text-purple-300">
+                                                    Indirect (Stmt #2)
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
+                                                    Direct (Stmt #1)
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">
                                             <span

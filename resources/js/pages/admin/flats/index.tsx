@@ -13,6 +13,11 @@ interface FlatItem {
     bedrooms: number;
     bathrooms: number;
     balconies: number;
+    electricity_meter_no?: string;
+    electricity_card_no?: string;
+    water_meter_no?: string;
+    gas_meter_no?: string;
+    gas_card_no?: string;
     rent_cost: number | string;
     status: 'vacant' | 'occupied' | 'maintenance';
     active_lease?: {
@@ -244,6 +249,20 @@ export default function FlatsIndex({ flats, filters, stats, floors }: FlatsIndex
                                             <span className="block text-[11px] text-slate-400">
                                                 {flat.size_sqft} sqft • {flat.balconies} Balcony
                                             </span>
+                                            {(flat.electricity_meter_no || flat.water_meter_no) && (
+                                                <div className="mt-1 flex flex-wrap gap-1 text-[10px]">
+                                                    {flat.electricity_meter_no && (
+                                                        <span className="rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                                                            ⚡ {flat.electricity_meter_no}
+                                                        </span>
+                                                    )}
+                                                    {flat.water_meter_no && (
+                                                        <span className="rounded bg-blue-50 px-1.5 py-0.5 font-medium text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                                                            💧 {flat.water_meter_no}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
                                         </td>
                                         <td className="px-5 py-3.5 text-sm font-bold text-slate-900 dark:text-white">
                                             ৳{Number(flat.rent_cost).toLocaleString()}

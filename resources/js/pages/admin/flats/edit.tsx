@@ -13,6 +13,11 @@ interface FlatData {
     bedrooms: number;
     bathrooms: number;
     balconies: number;
+    electricity_meter_no?: string;
+    electricity_card_no?: string;
+    water_meter_no?: string;
+    gas_meter_no?: string;
+    gas_card_no?: string;
     rent_cost: number;
     status: 'vacant' | 'occupied' | 'maintenance';
     description?: string;
@@ -38,6 +43,11 @@ export default function FlatEdit({ flat, commonAmenities }: EditFlatProps) {
         bedrooms: flat.bedrooms || 3,
         bathrooms: flat.bathrooms || 3,
         balconies: flat.balconies || 2,
+        electricity_meter_no: flat.electricity_meter_no || '',
+        electricity_card_no: flat.electricity_card_no || '',
+        water_meter_no: flat.water_meter_no || '',
+        gas_meter_no: flat.gas_meter_no || '',
+        gas_card_no: flat.gas_card_no || '',
         rent_cost: flat.rent_cost || 35000,
         status: flat.status || 'vacant',
         description: flat.description || '',
@@ -190,7 +200,76 @@ export default function FlatEdit({ flat, commonAmenities }: EditFlatProps) {
                                 </div>
                             </div>
 
-                            {/* Row 3: Rent Cost */}
+                            {/* Row 3: Utility Meters (CSV Flat Information) */}
+                            <div className="rounded-lg border border-blue-100 bg-blue-50/40 p-4 dark:border-blue-900/40 dark:bg-blue-950/20">
+                                <h4 className="mb-3 text-xs font-bold text-blue-900 dark:text-blue-300">
+                                    Utility Meter Information (ফ্ল্যাটের বিদ্যুৎ, পানি ও গ্যাস মিটার নং)
+                                </h4>
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                            Electricity Prepaid Meter No (কারেন্ট মিটার নং)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. ELEC-501A"
+                                            value={data.electricity_meter_no}
+                                            onChange={(e) => setData('electricity_meter_no', e.target.value)}
+                                            className="w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                            Electricity Card No (কারেন্ট কার্ড নং)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. CRD-998822"
+                                            value={data.electricity_card_no}
+                                            onChange={(e) => setData('electricity_card_no', e.target.value)}
+                                            className="w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                            Water Meter No (পানির মিটার নং)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. WTR-501"
+                                            value={data.water_meter_no}
+                                            onChange={(e) => setData('water_meter_no', e.target.value)}
+                                            className="w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                            Gas Prepaid Meter No (গ্যাস মিটার নং)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. GAS-7721"
+                                            value={data.gas_meter_no}
+                                            onChange={(e) => setData('gas_meter_no', e.target.value)}
+                                            className="w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                            Gas Card No (গ্যাস কার্ড নং)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. GCARD-3321"
+                                            value={data.gas_card_no}
+                                            onChange={(e) => setData('gas_card_no', e.target.value)}
+                                            className="w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Row 4: Rent Cost */}
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">

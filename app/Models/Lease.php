@@ -21,6 +21,8 @@ class Lease extends Model
         'default_service_charge',
         'default_gas_type',
         'default_electricity_type',
+        'default_internet_bill',
+        'default_guard_bill',
         'security_deposit',
         'advance_paid',
         'status',
@@ -32,6 +34,8 @@ class Lease extends Model
         'agreed_monthly_rent' => 'decimal:2',
         'default_water_bill' => 'decimal:2',
         'default_service_charge' => 'decimal:2',
+        'default_internet_bill' => 'decimal:2',
+        'default_guard_bill' => 'decimal:2',
         'security_deposit' => 'decimal:2',
         'advance_paid' => 'decimal:2',
     ];
@@ -49,6 +53,11 @@ class Lease extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(RentInvoice::class);
+    }
+
+    public function advanceInvoices(): HasMany
+    {
+        return $this->hasMany(AdvanceInvoice::class);
     }
 
     public function payments(): HasMany

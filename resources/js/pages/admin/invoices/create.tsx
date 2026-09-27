@@ -2,7 +2,7 @@ import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
-import { AlertCircle, ArrowLeft, Receipt, Save } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Lock, Receipt, Save, Zap } from 'lucide-react';
 import React from 'react';
 
 interface LeaseOption {
@@ -12,6 +12,8 @@ interface LeaseOption {
     default_service_charge?: number | string;
     default_gas_type?: string;
     default_electricity_type?: string;
+    default_internet_bill?: number | string;
+    default_guard_bill?: number | string;
     start_date?: string;
     tenant?: {
         id: number;
@@ -22,6 +24,11 @@ interface LeaseOption {
         id: number;
         flat_number: string;
         floor: string;
+        electricity_meter_no?: string;
+        electricity_card_no?: string;
+        water_meter_no?: string;
+        gas_meter_no?: string;
+        gas_card_no?: string;
     };
 }
 
@@ -50,6 +57,8 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
         gas_type: firstLease?.default_gas_type || 'prepaid',
         electricity_bill: 0,
         electricity_type: firstLease?.default_electricity_type || 'prepaid',
+        internet_bill: firstLease?.default_internet_bill !== undefined ? Number(firstLease.default_internet_bill) : 0,
+        guard_bill: firstLease?.default_guard_bill !== undefined ? Number(firstLease.default_guard_bill) : 0,
         other_charges: 0,
         other_charges_description: '',
         advance_adjustment: 0,
@@ -68,12 +77,20 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                 service_charge: selected.default_service_charge !== undefined ? Number(selected.default_service_charge) : 3500,
                 gas_type: selected.default_gas_type || prev.gas_type,
                 electricity_type: selected.default_electricity_type || prev.electricity_type,
+                internet_bill: selected.default_internet_bill !== undefined ? Number(selected.default_internet_bill) : prev.internet_bill,
+                guard_bill: selected.default_guard_bill !== undefined ? Number(selected.default_guard_bill) : prev.guard_bill,
             }));
         }
     };
 
     const totalUtility =
-        Number(data.water_bill || 0) + Number(data.service_charge || 0) + Number(data.gas_bill || 0) + Number(data.electricity_bill || 0);
+        Number(data.water_bill || 0) +
+        Number(data.service_charge || 0) +
+        Number(data.gas_bill || 0) +
+        Number(data.electricity_bill || 0) +
+        Number(data.internet_bill || 0) +
+        Number(data.guard_bill || 0);
+
     const calculatedTotal = Math.max(
         0,
         Number(data.rent_amount || 0) +
@@ -118,7 +135,7 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                             title={
                                 <div className="flex items-center gap-2">
                                     <Receipt size={18} className="text-blue-600" />
-                                    <span>Issue Individual Rent Invoice (Client Billing Breakdown)</span>
+                                    <span>Issue Rent Invoice (মাসিক ভাড়ার ইনভয়েস)</span>
                                 </div>
                             }
                             tools={
@@ -178,42 +195,68 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                             className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                                             required
                                         />
-                                        <span className="text-[10px] text-slate-400">Client standard: 7th of month</span>
+                                        <span className="text-[10px] text-slate-400">Standard due: By 7th of the month</span>
                                     </div>
                                 </div>
 
-                                {selectedLease?.start_date && (
-                                    <div className="col-span-full text-xs text-slate-500 dark:text-slate-400">
-                                        <strong>Date of Occupation:</strong> {selectedLease.start_date}
+                                {selectedLease?.flat && (
+                                    <div className="col-span-full rounded border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+                                        <div className="flex items-center gap-1.5 font-bold">
+                                            <Zap size={14} className="text-amber-500" />
+                                            <span>Flat Meter Identification (মিটারে বিদ্যুৎ ও পানির বরাদ্দ):</span>
+                                        </div>
+                                        <div className="mt-1.5 flex flex-wrap gap-4 text-[11px]">
+                                            <span>
+                                                <strong>Electricity Meter:</strong> {selectedLease.flat.electricity_meter_no || 'Prepaid'} (Card:{' '}
+                                                {selectedLease.flat.electricity_card_no || 'N/A'})
+                                            </span>
+                                            <span>
+                                                <strong>Water Meter:</strong> {selectedLease.flat.water_meter_no || 'Individual'}
+                                            </span>
+                                            <span>
+                                                <strong>Gas Meter:</strong> {selectedLease.flat.gas_meter_no || 'Prepaid'} (Card:{' '}
+                                                {selectedLease.flat.gas_card_no || 'N/A'})
+                                            </span>
+                                        </div>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Line-Item Breakdown (Matching Client Excel) */}
+                            {/* Line-Item Breakdown (Matching Client Feedback & CSV) */}
                             <div className="mt-6 space-y-4">
-                                <h4 className="border-b border-slate-200 pb-2 text-xs font-bold tracking-wider text-slate-500 uppercase dark:border-slate-700 dark:text-slate-400">
-                                    Financial Line Items (House Rent Bill Breakdown)
-                                </h4>
+                                <div className="flex items-center justify-between border-b border-slate-200 pb-2 dark:border-slate-700">
+                                    <h4 className="text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                        House Rent Bill Breakdown (মাসিক ভাড়ার বিস্তারিত বিবরণ)
+                                    </h4>
+                                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                        ✓ Rent is fixed from lease contract
+                                    </span>
+                                </div>
 
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    {/* 1. Monthly Rent */}
-                                    <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                                        <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-200">
-                                            1. Monthly Apartment Rent (মাসিক ভাড়া) <span className="text-rose-500">*</span>
-                                        </label>
+                                    {/* 1. Monthly Rent (LOCKED & FIXED) */}
+                                    <div className="rounded border border-blue-200 bg-blue-50/40 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
+                                        <div className="mb-1 flex items-center justify-between">
+                                            <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                                1. Flat Monthly Rent (মাসিক ভাড়া)
+                                            </label>
+                                            <span className="inline-flex items-center gap-1 rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                                <Lock size={10} /> Fixed Rent
+                                            </span>
+                                        </div>
                                         <div className="relative">
-                                            <span className="absolute top-2 left-3 text-xs font-bold text-slate-400">৳</span>
+                                            <span className="absolute top-2 left-3 text-xs font-bold text-slate-500">৳</span>
                                             <input
                                                 type="number"
-                                                step="0.01"
-                                                min="0"
+                                                readOnly
+                                                disabled
                                                 value={data.rent_amount}
-                                                onChange={(e) => setData('rent_amount', Number(e.target.value))}
-                                                className="w-full rounded border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
-                                                required
+                                                className="w-full cursor-not-allowed rounded border border-blue-300 bg-blue-100/60 py-1.5 pr-3 pl-8 text-xs font-bold text-blue-900 dark:border-blue-800 dark:bg-blue-900/40 dark:text-blue-100"
                                             />
                                         </div>
-                                        {errors.rent_amount && <p className="mt-1 text-xs text-rose-500">{errors.rent_amount}</p>}
+                                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                                            চুক্তিপত্র অনুযায়ী ভাড়াটিয়ার মাসিক মূল বাড়িভাড়া নির্ধারিত রয়েছে
+                                        </span>
                                     </div>
 
                                     {/* 2. Service Charge */}
@@ -238,7 +281,7 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                     {/* 3. Water Bill */}
                                     <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
                                         <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-200">
-                                            3. Water Bill (পানি বিল)
+                                            3. Water Bill (পানির বিল)
                                         </label>
                                         <div className="relative">
                                             <span className="absolute top-2 left-3 text-xs font-bold text-slate-400">৳</span>
@@ -251,13 +294,55 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                                 className="w-full rounded border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                                             />
                                         </div>
-                                        <span className="text-[10px] text-slate-400">Individual unit water usage (৳1,000 - ৳1,600)</span>
+                                        <span className="text-[10px] text-slate-400">Individual unit usage bill</span>
                                     </div>
 
-                                    {/* 4. GAS Bill & Type */}
+                                    {/* 4. Internet Bill */}
+                                    <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
+                                        <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-200">
+                                            4. Internet Bill (ইন্টারনেট বিল)
+                                        </label>
+                                        <div className="relative">
+                                            <span className="absolute top-2 left-3 text-xs font-bold text-slate-400">৳</span>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                min="0"
+                                                value={data.internet_bill}
+                                                onChange={(e) => setData('internet_bill', Number(e.target.value))}
+                                                placeholder="0.00"
+                                                className="w-full rounded border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                                            />
+                                        </div>
+                                        <span className="text-[10px] text-slate-400">Broadband fiber connection</span>
+                                    </div>
+
+                                    {/* 5. Guard Bill */}
+                                    <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
+                                        <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-200">
+                                            5. Guard Bill (সিকিউরিটি গার্ড বিল)
+                                        </label>
+                                        <div className="relative">
+                                            <span className="absolute top-2 left-3 text-xs font-bold text-slate-400">৳</span>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                min="0"
+                                                value={data.guard_bill}
+                                                onChange={(e) => setData('guard_bill', Number(e.target.value))}
+                                                placeholder="0.00"
+                                                className="w-full rounded border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                                            />
+                                        </div>
+                                        <span className="text-[10px] text-slate-400">Building security guard share</span>
+                                    </div>
+
+                                    {/* 6. GAS Bill & Type */}
                                     <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
                                         <div className="mb-1 flex items-center justify-between">
-                                            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">4. GAS Bill (গ্যাস বিল)</label>
+                                            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                                                6. GAS Bill (গ্যাস বিল)
+                                            </label>
                                             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                                                 <input
                                                     type="checkbox"
@@ -283,11 +368,11 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                         </div>
                                     </div>
 
-                                    {/* 5. Electric Bill & Type */}
+                                    {/* 7. Electric Bill & Type */}
                                     <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
                                         <div className="mb-1 flex items-center justify-between">
                                             <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                                                5. Electric Bill (বিদ্যুৎ বিল)
+                                                7. Electric Bill (বিদ্যুৎ বিল)
                                             </label>
                                             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                                                 <input
@@ -314,10 +399,10 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                         </div>
                                     </div>
 
-                                    {/* 6. Others / Shop rent / Adjustments */}
+                                    {/* 8. Others / Commercial Rent */}
                                     <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
                                         <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-200">
-                                            6. Others / Commercial Rent (অন্যান্য / বকেয়া / দোকান ভাড়া)
+                                            8. Other Charges (অন্যান্য / বকেয়া)
                                         </label>
                                         <div className="grid grid-cols-2 gap-2">
                                             <div className="relative">
@@ -336,16 +421,16 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                                 type="text"
                                                 value={data.other_charges_description}
                                                 onChange={(e) => setData('other_charges_description', e.target.value)}
-                                                placeholder="e.g. Shop rent JULY 26"
+                                                placeholder="Description e.g. Fine"
                                                 className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                                             />
                                         </div>
                                     </div>
 
-                                    {/* 7. Advance Adjustment */}
+                                    {/* 9. Advance Adjustment */}
                                     <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
                                         <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-200">
-                                            7. Advance Adjustment (এডভান্স কর্তন / ছাড়)
+                                            9. Advance Adjustment (এডভান্স কর্তন)
                                         </label>
                                         <div className="relative">
                                             <span className="absolute top-2 left-3 text-xs font-bold text-slate-400">৳</span>
@@ -359,13 +444,12 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                                 className="w-full rounded border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs font-semibold text-rose-600 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-rose-400"
                                             />
                                         </div>
-                                        <span className="text-[10px] text-slate-400">Deducted directly from total bill</span>
                                     </div>
 
-                                    {/* 8. Discount Waiver */}
+                                    {/* 10. Discount Waiver */}
                                     <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/50">
                                         <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-200">
-                                            8. Special Waiver / Discount
+                                            10. Discount / Waiver (ছাড়)
                                         </label>
                                         <div className="relative">
                                             <span className="absolute top-2 left-3 text-xs font-bold text-slate-400">৳</span>
@@ -383,43 +467,44 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                 </div>
                             </div>
 
-                            {/* Total Taka Live Calculation Card */}
-                            <div className="mt-6 flex flex-col justify-between rounded-lg border-2 border-dashed border-blue-200 bg-blue-50/60 p-5 sm:flex-row sm:items-center dark:border-blue-900/50 dark:bg-blue-950/30">
-                                <div>
-                                    <div className="text-xs font-bold tracking-wider text-blue-700 uppercase dark:text-blue-300">
-                                        Total Payable Amount (মোট টাকা)
+                            {/* Total Payable Summary Card */}
+                            <div className="mt-6 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-900 to-blue-950 p-6 text-white shadow-lg">
+                                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                                    <div>
+                                        <span className="text-xs font-semibold tracking-wider text-blue-300 uppercase">Total Bill Summary</span>
+                                        <p className="mt-0.5 text-xs text-slate-300">
+                                            Rent (৳{Number(data.rent_amount).toLocaleString()}) + Utilities (৳
+                                            {Number(totalUtility).toLocaleString()})
+                                            {Number(data.other_charges) > 0 && ` + Other (৳${Number(data.other_charges).toLocaleString()})`}
+                                            {Number(data.advance_adjustment) > 0 &&
+                                                ` - Advance (৳${Number(data.advance_adjustment).toLocaleString()})`}
+                                            {Number(data.discount) > 0 && ` - Discount (৳${Number(data.discount).toLocaleString()})`}
+                                        </p>
                                     </div>
-                                    <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                                        Rent (৳{Number(data.rent_amount).toLocaleString()}) + Utilities & Services (৳{totalUtility.toLocaleString()})
-                                        {Number(data.other_charges) > 0 && ` + Others (৳${Number(data.other_charges).toLocaleString()})`}
-                                        {Number(data.advance_adjustment) > 0 && ` - Advance (৳${Number(data.advance_adjustment).toLocaleString()})`}
-                                        {Number(data.discount) > 0 && ` - Discount (৳${Number(data.discount).toLocaleString()})`}
+                                    <div className="text-right">
+                                        <span className="text-xs text-blue-200">Net Payable Amount</span>
+                                        <div className="text-3xl font-black tracking-tight text-white">
+                                            ৳{calculatedTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        </div>
                                     </div>
-                                </div>
-
-                                <div className="mt-3 text-left sm:mt-0 sm:text-right">
-                                    <div className="text-2xl font-black text-blue-700 dark:text-blue-300">
-                                        ৳{calculatedTotal.toLocaleString()} BDT
-                                    </div>
-                                    <div className="text-[11px] font-medium text-slate-500">Requested to pay bill by 7th of each month</div>
                                 </div>
                             </div>
 
-                            {/* Submit Button */}
-                            <div className="mt-6 flex items-center justify-end gap-3">
+                            {/* Submit Actions */}
+                            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
                                 <Link
                                     href="/admin/invoices"
-                                    className="rounded border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                    className="rounded border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                                 >
                                     Cancel
                                 </Link>
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded bg-blue-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 rounded bg-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-50"
                                 >
-                                    <Save size={14} />
-                                    <span>{processing ? 'Generating Bill...' : 'Create & Issue Bill'}</span>
+                                    <Save size={15} />
+                                    <span>{processing ? 'Generating...' : 'Issue Rent Invoice'}</span>
                                 </button>
                             </div>
                         </AdminCard>

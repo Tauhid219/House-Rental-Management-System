@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminProfileController;
+use App\Http\Controllers\Admin\AdvanceInvoiceController;
 use App\Http\Controllers\Admin\ContactInquiryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExpenseController;
@@ -56,6 +57,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('invoices/{invoice}', [RentInvoiceController::class, 'show'])->name('invoices.show');
         Route::delete('invoices/{invoice}', [RentInvoiceController::class, 'destroy'])->name('invoices.destroy');
 
+        // Advance Rent Invoices (Client Meter Verification Acknowledgement)
+        Route::resource('advance-invoices', AdvanceInvoiceController::class);
+
         // Payments Collection & Transactions
         Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
@@ -65,7 +69,9 @@ Route::middleware(['auth'])->group(function () {
         // Flat Maintenance Management
         Route::resource('maintenances', MaintenanceController::class);
 
-        // Building Operational Expenses
+        // Building Operational Expenses (Direct & Indirect Separate Statements)
+        Route::get('expenses/direct-invoice', [ExpenseController::class, 'directInvoice'])->name('expenses.direct-invoice');
+        Route::get('expenses/indirect-invoice', [ExpenseController::class, 'indirectInvoice'])->name('expenses.indirect-invoice');
         Route::resource('expenses', ExpenseController::class);
 
         // Financial & Collection Reports

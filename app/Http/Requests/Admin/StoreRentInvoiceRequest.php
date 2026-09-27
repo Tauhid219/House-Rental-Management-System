@@ -23,6 +23,8 @@ class StoreRentInvoiceRequest extends FormRequest
             'gas_type' => ['nullable', 'string', 'in:prepaid,billed'],
             'electricity_bill' => ['nullable', 'numeric', 'min:0'],
             'electricity_type' => ['nullable', 'string', 'in:prepaid,billed'],
+            'internet_bill' => ['nullable', 'numeric', 'min:0'],
+            'guard_bill' => ['nullable', 'numeric', 'min:0'],
             'utility_charges' => ['nullable', 'numeric', 'min:0'],
             'other_charges' => ['nullable', 'numeric', 'min:0'],
             'other_charges_description' => ['nullable', 'string', 'max:255'],

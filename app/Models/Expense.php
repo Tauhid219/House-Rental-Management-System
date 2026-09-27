@@ -10,6 +10,7 @@ class Expense extends Model
     use HasFactory;
 
     protected $fillable = [
+        'expense_type',
         'category',
         'title',
         'amount',
@@ -22,4 +23,14 @@ class Expense extends Model
         'amount' => 'decimal:2',
         'expense_date' => 'date',
     ];
+
+    public function scopeDirect($query)
+    {
+        return $query->where('expense_type', 'direct');
+    }
+
+    public function scopeIndirect($query)
+    {
+        return $query->where('expense_type', 'indirect');
+    }
 }

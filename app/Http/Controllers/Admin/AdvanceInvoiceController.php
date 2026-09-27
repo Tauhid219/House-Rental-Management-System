@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreAdvanceInvoiceRequest;
+use App\Models\AdvanceInvoice;
+use App\Models\Flat;
+use App\Models\Lease;
+use App\Models\Tenant;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AdvanceInvoiceController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $query = AdvanceInvoice::query()->with(['tenant', 'flat', 'lease', 'receivedBy']);
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('advance_no', 'like', "%{$search}%")
+                    ->orWhere('transaction_id', 'like', "%{$search}%")
+                    ->orWhereHas('tenant', function ($t) use ($search) {
+                        $t->where('name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('flat', function ($f) use ($search) {
+                        $f->where('flat_number', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('payment_method') && $request->input('payment_method') !== 'all') {
+            $query->where('payment_method', $request->input('payment_method'));
+        }
+
+        if ($request->filled('month')) {
+            $month = $request->input('month');
+            $query->where('payment_date', 'like', "{$month}%");
+        }
+
+        $advanceInvoices = $query->latest('payment_date')->latest('id')->paginate(10)->withQueryString();
+
+        $totalAdvance = AdvanceInvoice::sum('amount');
+        $cashAdvance = AdvanceInvoice::where('payment_method', 'cash')->sum('amount');
+        $digitalAdvance = AdvanceInvoice::whereIn('payment_method', ['mfs', 'bank'])->sum('amount');
+        $chequeAdvance = AdvanceInvoice::where('payment_method', 'cheque')->sum('amount');
+
+        $stats = [
+            'total_count' => AdvanceInvoice::count(),
+            'total_amount' => (float) $totalAdvance,
+            'cash_amount' => (float) $cashAdvance,
+            'digital_amount' => (float) $digitalAdvance,
+            'cheque_amount' => (float) $chequeAdvance,
+        ];
+
+        return Inertia::render('admin/advance-invoices/index', [
+            'advanceInvoices' => $advanceInvoices,
+            'filters' => $request->only(['search', 'payment_method', 'month']),
+            'stats' => $stats,
+        ]);
+    }
+
+    public function create(Request $request): Response
+    {
+        $preselectedLeaseId = $request->input('lease_id');
+
+        $activeLeases = Lease::with(['tenant', 'flat'])
+            ->where('status', 'active')
+            ->get();
+
+        $allTenants = Tenant::where('status', 'active')
+            ->select(['id', 'name', 'phone', 'nid_passport'])
+            ->orderBy('name')
+            ->get();
+
+        $allFlats = Flat::select(['id', 'flat_number', 'floor', 'rent_cost', 'electricity_meter_no', 'electricity_card_no', 'water_meter_no', 'gas_meter_no', 'gas_card_no'])
+            ->orderBy('flat_number')
+            ->get();
+
+        return Inertia::render('admin/advance-invoices/create', [
+            'activeLeases' => $activeLeases,
+            'allTenants' => $allTenants,
+            'allFlats' => $allFlats,
+            'preselectedLeaseId' => $preselectedLeaseId ? (int) $preselectedLeaseId : null,
+            'today' => now()->toDateString(),
+        ]);
+    }
+
+    public function store(StoreAdvanceInvoiceRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $flat = Flat::findOrFail($data['flat_id']);
+
+        $monthStr = now()->format('Ym');
+        $nextCount = AdvanceInvoice::whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)
+            ->count() + 1;
+        $advanceNo = 'ADV-' . $monthStr . '-' . str_pad((string) $nextCount, 4, '0', STR_PAD_LEFT);
+
+        $advanceInvoice = DB::transaction(function () use ($data, $flat, $advanceNo) {
+            $invoice = AdvanceInvoice::create([
+                'advance_no' => $advanceNo,
+                'lease_id' => $data['lease_id'] ?? null,
+                'tenant_id' => $data['tenant_id'],
+                'flat_id' => $flat->id,
+                'amount' => $data['amount'],
+                'payment_method' => $data['payment_method'],
+                'transaction_id' => $data['transaction_id'] ?? null,
+                'payment_date' => $data['payment_date'],
+                // Populate meters from flat if not overridden in form
+                'electricity_meter_no' => $data['electricity_meter_no'] ?? $flat->electricity_meter_no,
+                'electricity_card_no' => $data['electricity_card_no'] ?? $flat->electricity_card_no,
+                'water_meter_no' => $data['water_meter_no'] ?? $flat->water_meter_no,
+                'gas_meter_no' => $data['gas_meter_no'] ?? $flat->gas_meter_no,
+                'gas_card_no' => $data['gas_card_no'] ?? $flat->gas_card_no,
+                'received_by_user_id' => Auth::id(),
+                'notes' => $data['notes'] ?? null,
+            ]);
+
+            // If lease is linked, update advance_paid in lease
+            if (!empty($data['lease_id'])) {
+                $lease = Lease::find($data['lease_id']);
+                if ($lease) {
+                    $lease->increment('advance_paid', (float) $data['amount']);
+                }
+            }
+
+            return $invoice;
+        });
+
+        return redirect()->route('admin.advance-invoices.show', $advanceInvoice->id)->with(
+            'success',
+            "Advance payment invoice {$advanceNo} issued successfully."
+        );
+    }
+
+    public function show(AdvanceInvoice $advanceInvoice): Response
+    {
+        $advanceInvoice->load(['tenant', 'flat', 'lease', 'receivedBy']);
+
+        return Inertia::render('admin/advance-invoices/show', [
+            'advanceInvoice' => $advanceInvoice,
+        ]);
+    }
+
+    public function destroy(AdvanceInvoice $advanceInvoice): RedirectResponse
+    {
+        $no = $advanceInvoice->advance_no;
+
+        if ($advanceInvoice->lease_id) {
+            $lease = Lease::find($advanceInvoice->lease_id);
+            if ($lease && $lease->advance_paid >= $advanceInvoice->amount) {
+                $lease->decrement('advance_paid', (float) $advanceInvoice->amount);
+            }
+        }
+
+        $advanceInvoice->delete();
+
+        return redirect()->route('admin.advance-invoices.index')->with('success', "Advance Invoice {$no} deleted successfully.");
+    }
+}

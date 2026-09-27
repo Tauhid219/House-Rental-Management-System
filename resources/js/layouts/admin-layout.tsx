@@ -10,6 +10,7 @@ import {
     ChevronRight,
     Coins,
     CreditCard,
+    FileCheck,
     FileText,
     Globe,
     Home as HomeIcon,
@@ -192,6 +193,12 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                     url: '/admin/invoices',
                     icon: Receipt,
                     isActive: currentUrl.startsWith('/admin/invoices'),
+                },
+                {
+                    title: 'Advance Invoices',
+                    url: '/admin/advance-invoices',
+                    icon: FileCheck,
+                    isActive: currentUrl.startsWith('/admin/advance-invoices'),
                 },
                 {
                     title: 'Payments & Receipts',

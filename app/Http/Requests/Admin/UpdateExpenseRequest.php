@@ -14,6 +14,7 @@ class UpdateExpenseRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'expense_type' => ['required', 'in:direct,indirect'],
             'category' => ['required', 'in:maintenance,utility,salary,tax,others'],
             'title' => ['required', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'min:0.01'],
