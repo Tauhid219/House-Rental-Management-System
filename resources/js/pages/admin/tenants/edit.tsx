@@ -5,17 +5,17 @@ import { Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Baby, Briefcase, Heart, Home, Plus, Save, Trash2, UserCheck, Users } from 'lucide-react';
 import React from 'react';
 
-interface ChildItem {
+type ChildItem = {
     name: string;
     brc: string;
-}
+};
 
-interface AdultMemberItem {
+type AdultMemberItem = {
     name: string;
     relation: string;
     nid: string;
     phone: string;
-}
+};
 
 interface TenantData {
     id: number;
@@ -42,8 +42,7 @@ interface EditTenantProps {
     tenant: TenantData;
 }
 
-interface TenantFormData {
-    [key: string]: any;
+type TenantFormData = {
     name: string;
     nid_passport: string;
     phone: string;
@@ -61,7 +60,7 @@ interface TenantFormData {
     present_address: string;
     permanent_address: string;
     status: 'active' | 'past';
-}
+};
 
 export default function TenantEdit({ tenant }: EditTenantProps) {
     const breadcrumbs: BreadcrumbItem[] = [

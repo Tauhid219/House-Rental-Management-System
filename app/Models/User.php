@@ -69,6 +69,20 @@ class User extends Authenticatable
         return $this->role === 'tenant';
     }
 
+    public function isActive(): bool
+    {
+        return $this->status !== 'inactive';
+    }
+
+    /**
+     * Staff (admin, manager, or any custom role an admin creates) may use the
+     * management portal; tenants and deactivated accounts may not.
+     */
+    public function canAccessAdminPanel(): bool
+    {
+        return $this->isActive() && filled($this->role) && ! $this->isTenant();
+    }
+
     public function tenant(): HasOne
     {
         return $this->hasOne(Tenant::class);

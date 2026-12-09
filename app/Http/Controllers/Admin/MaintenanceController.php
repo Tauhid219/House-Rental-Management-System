@@ -73,13 +73,7 @@ class MaintenanceController extends Controller
 
         $maintenance = Maintenance::create($data);
 
-        // If ticket is marked pending or in_progress, optionally update flat status to maintenance if vacant
-        if (in_array($data['status'], ['pending', 'in_progress'])) {
-            $flat = Flat::find($data['flat_id']);
-            if ($flat && $flat->status === 'vacant') {
-                $flat->update(['status' => 'maintenance']);
-            }
-        }
+        $maintenance->flat?->syncStatus();
 
         return redirect()->route('admin.maintenances.index')->with(
             'success',
@@ -101,15 +95,14 @@ class MaintenanceController extends Controller
     {
         $data = $request->validated();
 
+        $previousFlatId = $maintenance->flat_id;
         $maintenance->update($data);
 
-        // If completed and flat was in maintenance status, restore flat to vacant if not leased
-        if ($data['status'] === 'completed') {
-            $flat = Flat::find($maintenance->flat_id);
-            if ($flat && $flat->status === 'maintenance' && ! $flat->currentLease) {
-                $flat->update(['status' => 'vacant']);
-            }
-        }
+        // Re-derive status for the ticket's flat, and for the old flat if the ticket was moved,
+        // so a flat only leaves "maintenance" once none of its tickets are still open.
+        Flat::whereIn('id', array_unique([$previousFlatId, $maintenance->flat_id]))
+            ->get()
+            ->each->syncStatus();
 
         return redirect()->route('admin.maintenances.index')->with(
             'success',
@@ -120,7 +113,9 @@ class MaintenanceController extends Controller
     public function destroy(Maintenance $maintenance): RedirectResponse
     {
         $title = $maintenance->title;
+        $flat = $maintenance->flat;
         $maintenance->delete();
+        $flat?->syncStatus();
 
         return redirect()->route('admin.maintenances.index')->with(
             'success',

@@ -1,9 +1,7 @@
-import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Building2, CheckCircle2, FileCheck, Phone, Printer, ShieldCheck, UserCheck, Zap } from 'lucide-react';
-import React from 'react';
+import { ArrowLeft, Printer, Zap } from 'lucide-react';
 
 interface AdvanceInvoiceShowProps {
     advanceInvoice: {
@@ -166,7 +164,9 @@ export default function AdvanceInvoiceShow({ advanceInvoice }: AdvanceInvoiceSho
                 {/* Advance Amount Breakdown Box */}
                 <div className="my-6 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/50">
                     <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
-                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Advance Rent Amount Paid (অগ্রিম ভাড়ার পরিমাণ):</span>
+                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Advance Rent Amount Paid (অগ্রিম ভাড়ার পরিমাণ):
+                        </span>
                         <span className="font-mono text-2xl font-black text-slate-900 dark:text-white">
                             ৳{Number(advanceInvoice.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })} BDT
                         </span>
@@ -230,11 +230,11 @@ export default function AdvanceInvoiceShow({ advanceInvoice }: AdvanceInvoiceSho
                     </div>
 
                     <div className="mt-3 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 print:text-black">
-                        <strong>মিটার সংক্রান্ত নিশ্চয়তা ও চুক্তি শর্ত:</strong> অত্র ফ্ল্যাট #{advanceInvoice.flat?.flat_number}-এর জন্য
-                        বরাদ্দকৃত কারেন্ট মিটার নং <strong>({advanceInvoice.electricity_meter_no || 'Prepaid'})</strong> এবং পানির মিটার নং{' '}
-                        <strong>({advanceInvoice.water_meter_no || 'Assigned'})</strong> সুনির্দিষ্টভাবে চিহ্নিত করে ভাড়াটিয়াকে বুঝিয়ে দেওয়া
-                        হলো। এই মিটারসমূহ শুধুমাত্র এই ফ্ল্যাটের জন্য সম্পূর্ণ পৃথক ও সুরক্ষিত; অন্য কোনো ফ্ল্যাটের সাথে সংযুক্ত নয় এবং একজনের
-                        বিদ্যুৎ বা পানি অন্যজনের ব্যবহার করার কোনো সুযোগ নেই।
+                        <strong>মিটার সংক্রান্ত নিশ্চয়তা ও চুক্তি শর্ত:</strong> অত্র ফ্ল্যাট #{advanceInvoice.flat?.flat_number}-এর জন্য বরাদ্দকৃত
+                        কারেন্ট মিটার নং <strong>({advanceInvoice.electricity_meter_no || 'Prepaid'})</strong> এবং পানির মিটার নং{' '}
+                        <strong>({advanceInvoice.water_meter_no || 'Assigned'})</strong> সুনির্দিষ্টভাবে চিহ্নিত করে ভাড়াটিয়াকে বুঝিয়ে দেওয়া হলো। এই
+                        মিটারসমূহ শুধুমাত্র এই ফ্ল্যাটের জন্য সম্পূর্ণ পৃথক ও সুরক্ষিত; অন্য কোনো ফ্ল্যাটের সাথে সংযুক্ত নয় এবং একজনের বিদ্যুৎ বা পানি
+                        অন্যজনের ব্যবহার করার কোনো সুযোগ নেই।
                     </div>
                 </div>
 

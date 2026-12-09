@@ -2,7 +2,7 @@ import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, router } from '@inertiajs/react';
-import { Building2, Coins, Edit, ExternalLink, FileText, Filter, PlusCircle, Printer, Search, Trash2, Users, Wrench, Zap } from 'lucide-react';
+import { Building2, Coins, Edit, ExternalLink, FileText, Filter, PlusCircle, Search, Trash2, Users, Wrench } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface Expense {
@@ -96,12 +96,7 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
 
             {/* Small Boxes Row */}
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <AdminSmallBox
-                    variant="danger"
-                    value={`৳ ${stats.total_expenses.toLocaleString()}`}
-                    label="Total Operational Outflow"
-                    icon={Coins}
-                />
+                <AdminSmallBox variant="danger" value={`৳ ${stats.total_expenses.toLocaleString()}`} label="Total Operational Outflow" icon={Coins} />
                 <AdminSmallBox
                     variant="info"
                     value={`৳ ${(stats.direct_total ?? 0).toLocaleString()}`}
@@ -114,12 +109,7 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                     label="Indirect Expenses (Statement #2)"
                     icon={Building2}
                 />
-                <AdminSmallBox
-                    variant="success"
-                    value={`৳ ${stats.salary_total.toLocaleString()}`}
-                    label="Staff Salaries & Caretaker"
-                    icon={Users}
-                />
+                <AdminSmallBox variant="success" value={`৳ ${stats.salary_total.toLocaleString()}`} label="Staff Salaries & Caretaker" icon={Users} />
             </div>
 
             {/* Main Card */}

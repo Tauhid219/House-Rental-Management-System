@@ -8,6 +8,7 @@ use App\Models\AdvanceInvoice;
 use App\Models\Flat;
 use App\Models\Lease;
 use App\Models\Tenant;
+use App\Support\DocumentNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -99,13 +100,9 @@ class AdvanceInvoiceController extends Controller
 
         $flat = Flat::findOrFail($data['flat_id']);
 
-        $monthStr = now()->format('Ym');
-        $nextCount = AdvanceInvoice::whereYear('created_at', now()->year)
-            ->whereMonth('created_at', now()->month)
-            ->count() + 1;
-        $advanceNo = 'ADV-' . $monthStr . '-' . str_pad((string) $nextCount, 4, '0', STR_PAD_LEFT);
+        $advanceInvoice = DB::transaction(function () use ($data, $flat) {
+            $advanceNo = DocumentNumber::next(AdvanceInvoice::class, 'advance_no', 'ADV-'.now()->format('Ym').'-', 4);
 
-        $advanceInvoice = DB::transaction(function () use ($data, $flat, $advanceNo) {
             $invoice = AdvanceInvoice::create([
                 'advance_no' => $advanceNo,
                 'lease_id' => $data['lease_id'] ?? null,
@@ -126,7 +123,7 @@ class AdvanceInvoiceController extends Controller
             ]);
 
             // If lease is linked, update advance_paid in lease
-            if (!empty($data['lease_id'])) {
+            if (! empty($data['lease_id'])) {
                 $lease = Lease::find($data['lease_id']);
                 if ($lease) {
                     $lease->increment('advance_paid', (float) $data['amount']);
@@ -138,7 +135,7 @@ class AdvanceInvoiceController extends Controller
 
         return redirect()->route('admin.advance-invoices.show', $advanceInvoice->id)->with(
             'success',
-            "Advance payment invoice {$advanceNo} issued successfully."
+            "Advance payment invoice {$advanceInvoice->advance_no} issued successfully."
         );
     }
 

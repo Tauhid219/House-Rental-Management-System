@@ -32,7 +32,7 @@ class FrontendController extends Controller
         ];
 
         return Inertia::render('frontend/home', [
-            'flats' => $vacantFlats,
+            'flats' => $vacantFlats->each->makeHidden(Flat::PRIVATE_ATTRIBUTES),
             'stats' => $stats,
         ]);
     }
@@ -42,14 +42,8 @@ class FrontendController extends Controller
      */
     public function flats(Request $request): Response
     {
-        $query = Flat::query();
-
-        // Optional status filter; default to vacant if not provided
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        } else {
-            $query->where('status', 'vacant');
-        }
+        // The public catalogue only ever lists vacant flats; occupancy of other units is private.
+        $query = Flat::vacant();
 
         // Bedroom filter
         if ($request->filled('bedrooms')) {
@@ -97,6 +91,7 @@ class FrontendController extends Controller
         }
 
         $flats = $query->paginate(9)->withQueryString();
+        $flats->getCollection()->each->makeHidden(Flat::PRIVATE_ATTRIBUTES);
 
         $stats = [
             'total_vacant' => Flat::vacant()->count(),
@@ -106,7 +101,7 @@ class FrontendController extends Controller
 
         return Inertia::render('frontend/flats/index', [
             'flats' => $flats,
-            'filters' => (object) $request->only(['search', 'bedrooms', 'floor', 'min_rent', 'max_rent', 'sort', 'status']),
+            'filters' => (object) $request->only(['search', 'bedrooms', 'floor', 'min_rent', 'max_rent', 'sort']),
             'stats' => $stats,
         ]);
     }
@@ -130,8 +125,8 @@ class FrontendController extends Controller
         }
 
         return Inertia::render('frontend/flats/show', [
-            'flat' => $flat,
-            'relatedFlats' => $relatedFlats,
+            'flat' => $flat->makeHidden(Flat::PRIVATE_ATTRIBUTES),
+            'relatedFlats' => $relatedFlats->each->makeHidden(Flat::PRIVATE_ATTRIBUTES),
         ]);
     }
 

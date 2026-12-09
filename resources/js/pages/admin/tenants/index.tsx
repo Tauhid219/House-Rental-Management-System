@@ -2,22 +2,7 @@ import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
-import {
-    Baby,
-    Briefcase,
-    Building2,
-    Edit3,
-    Eye,
-    Heart,
-    Home as HomeIcon,
-    Mail,
-    Phone,
-    PlusCircle,
-    Trash2,
-    UserCheck,
-    Users,
-    X,
-} from 'lucide-react';
+import { Baby, Briefcase, Edit3, Eye, Heart, Home as HomeIcon, Mail, Phone, PlusCircle, Trash2, UserCheck, Users, X } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface ChildItem {
@@ -247,9 +232,7 @@ export default function TenantsIndex({ tenants, filters, stats }: TenantsIndexPr
                                         <td className="px-5 py-3.5">
                                             {tenant.job_office_name ? (
                                                 <div>
-                                                    <div className="font-medium text-slate-800 dark:text-slate-200">
-                                                        {tenant.job_office_name}
-                                                    </div>
+                                                    <div className="font-medium text-slate-800 dark:text-slate-200">{tenant.job_office_name}</div>
                                                     <div className="text-[10px] text-slate-400">{tenant.occupation || 'Employee'}</div>
                                                 </div>
                                             ) : (
@@ -420,9 +403,7 @@ export default function TenantsIndex({ tenants, filters, stats }: TenantsIndexPr
                                                 <span className="font-medium">
                                                     #{i + 1}. {c.name || 'Unnamed Child'}
                                                 </span>
-                                                <span className="font-mono text-slate-600 dark:text-slate-300">
-                                                    BRC: {c.brc || 'Not specified'}
-                                                </span>
+                                                <span className="font-mono text-slate-600 dark:text-slate-300">BRC: {c.brc || 'Not specified'}</span>
                                             </div>
                                         ))}
                                     </div>

@@ -25,15 +25,18 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [FrontendController::class, 'home'])->name('home');
 Route::get('/flats', [FrontendController::class, 'flats'])->name('flats.index');
 Route::get('/flats/{flat}', [FrontendController::class, 'showFlat'])->name('flats.show');
-Route::post('/contact', [FrontendController::class, 'contactStore'])->name('contact.store');
-Route::post('/subscribe', [FrontendController::class, 'subscribe'])->name('subscribe.store');
+// Public forms are rate-limited per IP to stop bots flooding the inquiries inbox / subscriber list
+Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/contact', [FrontendController::class, 'contactStore'])->name('contact.store');
+    Route::post('/subscribe', [FrontendController::class, 'subscribe'])->name('subscribe.store');
+});
 
 /*
 |--------------------------------------------------------------------------
 | Authenticated Management Routes (Admin & Property Managers)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'staff'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {

@@ -2,8 +2,8 @@ import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
-import { AlertCircle, ArrowLeft, Building2, FileCheck, Save, ShieldCheck, Zap } from 'lucide-react';
-import React, { useEffect } from 'react';
+import { ArrowLeft, FileCheck, Save, ShieldCheck } from 'lucide-react';
+import React from 'react';
 
 interface FlatOption {
     id: number;
@@ -47,13 +47,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Issue Advance Invoice', href: '/admin/advance-invoices/create' },
 ];
 
-export default function AdvanceInvoiceCreate({
-    activeLeases,
-    allTenants,
-    allFlats,
-    preselectedLeaseId,
-    today,
-}: CreateAdvanceInvoiceProps) {
+export default function AdvanceInvoiceCreate({ activeLeases, allTenants, allFlats, preselectedLeaseId, today }: CreateAdvanceInvoiceProps) {
     const defaultLease = preselectedLeaseId ? activeLeases.find((l) => l.id === preselectedLeaseId) : activeLeases[0] || null;
 
     const { data, setData, post, processing, errors } = useForm({
@@ -237,9 +231,7 @@ export default function AdvanceInvoiceCreate({
                                 </div>
 
                                 <div>
-                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                        Payment Date *
-                                    </label>
+                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Payment Date *</label>
                                     <input
                                         type="date"
                                         value={data.payment_date}
@@ -268,12 +260,11 @@ export default function AdvanceInvoiceCreate({
                             <div className="rounded-lg border border-blue-300 bg-gradient-to-r from-blue-50/70 to-indigo-50/70 p-4 dark:border-blue-800 dark:from-blue-950/30 dark:to-indigo-950/30">
                                 <div className="mb-2 flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-blue-200">
                                     <ShieldCheck size={18} className="text-blue-600" />
-                                    <span>
-                                        ফ্ল্যাট ইউটিলিটি মিটার শনাক্তকরণ বিবরণী (Dedicated Meter Specification)
-                                    </span>
+                                    <span>ফ্ল্যাট ইউটিলিটি মিটার শনাক্তকরণ বিবরণী (Dedicated Meter Specification)</span>
                                 </div>
                                 <p className="mb-3 text-[11px] leading-relaxed text-blue-800 dark:text-blue-300">
-                                    অত্র ফ্ল্যাটের নির্ধারিত বিদ্যুৎ, পানি ও গ্যাস মিটার নম্বরসমূহ অগ্রিম ইনভয়েসে অন্তর্ভুক্ত করা হচ্ছে, যাতে প্রতিটি ফ্ল্যাটের স্বতন্ত্র ইউটিলিটি ব্যবহার নিশ্চিত থাকে এবং বিলিং সম্পর্কিত স্বচ্ছতা বজায় থাকে।
+                                    অত্র ফ্ল্যাটের নির্ধারিত বিদ্যুৎ, পানি ও গ্যাস মিটার নম্বরসমূহ অগ্রিম ইনভয়েসে অন্তর্ভুক্ত করা হচ্ছে, যাতে প্রতিটি
+                                    ফ্ল্যাটের স্বতন্ত্র ইউটিলিটি ব্যবহার নিশ্চিত থাকে এবং বিলিং সম্পর্কিত স্বচ্ছতা বজায় থাকে।
                                 </p>
 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -292,9 +283,7 @@ export default function AdvanceInvoiceCreate({
                                     </div>
 
                                     <div>
-                                        <label className="mb-1 block text-xs font-bold text-slate-800 dark:text-slate-200">
-                                            Water Meter No *
-                                        </label>
+                                        <label className="mb-1 block text-xs font-bold text-slate-800 dark:text-slate-200">Water Meter No *</label>
                                         <input
                                             type="text"
                                             placeholder="e.g. WTR-101"

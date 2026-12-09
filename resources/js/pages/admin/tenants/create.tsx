@@ -11,20 +11,19 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Register New Tenant', href: '/admin/tenants/create' },
 ];
 
-interface ChildItem {
+type ChildItem = {
     name: string;
     brc: string;
-}
+};
 
-interface AdultMemberItem {
+type AdultMemberItem = {
     name: string;
     relation: string;
     nid: string;
     phone: string;
-}
+};
 
-interface TenantFormData {
-    [key: string]: any;
+type TenantFormData = {
     name: string;
     nid_passport: string;
     phone: string;
@@ -42,7 +41,7 @@ interface TenantFormData {
     present_address: string;
     permanent_address: string;
     status: 'active' | 'past';
-}
+};
 
 export default function TenantCreate() {
     const { data, setData, post, processing, errors } = useForm<TenantFormData>({

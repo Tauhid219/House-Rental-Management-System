@@ -162,7 +162,8 @@ class ReportController extends Controller
         // Last 6 months monthly trend data
         $monthlyTrend = [];
         for ($i = 5; $i >= 0; $i--) {
-            $month = Carbon::now()->subMonths($i);
+            // From the 1st of the month: subMonths() on e.g. 31 March overflows "31 Feb" into March.
+            $month = Carbon::now()->startOfMonth()->subMonths($i);
             $mKey = $month->format('Y-m');
             $mLabel = $month->format('M Y');
             $mStart = $month->copy()->startOfMonth()->toDateString();

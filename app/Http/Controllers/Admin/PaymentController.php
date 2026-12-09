@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePaymentRequest;
 use App\Models\Payment;
 use App\Models\RentInvoice;
+use App\Support\DocumentNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -82,9 +84,18 @@ class PaymentController extends Controller
             /** @var RentInvoice $invoice */
             $invoice = RentInvoice::where('id', $data['invoice_id'])->lockForUpdate()->firstOrFail();
 
-            $monthStr = now()->format('Ym');
-            $nextCount = Payment::count() + 1;
-            $paymentNo = 'PAY-'.$monthStr.'-'.str_pad((string) $nextCount, 5, '0', STR_PAD_LEFT);
+            // Re-check the balance under the row lock so two concurrent collections
+            // cannot together exceed what is owed on the invoice.
+            $due = round((float) $invoice->total_payable - (float) $invoice->paid_amount, 2);
+            if ((float) $data['amount_paid'] > $due) {
+                throw ValidationException::withMessages([
+                    'amount_paid' => $due > 0
+                        ? 'Amount exceeds the outstanding due of '.number_format($due, 2).' for invoice '.$invoice->invoice_no.'.'
+                        : 'Invoice '.$invoice->invoice_no.' is already fully paid.',
+                ]);
+            }
+
+            $paymentNo = DocumentNumber::next(Payment::class, 'payment_no', 'PAY-'.now()->format('Ym').'-', 5);
 
             $payment = Payment::create([
                 'payment_no' => $paymentNo,

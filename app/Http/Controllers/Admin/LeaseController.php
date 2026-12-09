@@ -72,12 +72,7 @@ class LeaseController extends Controller
         $data = $request->validated();
 
         DB::transaction(function () use ($data) {
-            $lease = Lease::create($data);
-
-            // Automatically transition flat status to occupied
-            if ($data['status'] === 'active') {
-                Flat::where('id', $data['flat_id'])->update(['status' => 'occupied']);
-            }
+            Lease::create($data)->flat->syncStatus();
         });
 
         return redirect()->route('admin.leases.index')->with('success', 'Lease agreement created and flat status updated to occupied.');
@@ -85,16 +80,20 @@ class LeaseController extends Controller
 
     public function terminate(Lease $lease): RedirectResponse
     {
+        if ($lease->status !== 'active') {
+            return back()->with('error', "Lease #{$lease->id} is already closed.");
+        }
+
         DB::transaction(function () use ($lease) {
             $lease->update([
                 'status' => 'closed',
                 'end_date' => now()->toDateString(),
             ]);
 
-            // Automatically revert flat status to vacant
-            Flat::where('id', $lease->flat_id)->update(['status' => 'vacant']);
+            // Vacant unless another active lease or an open maintenance ticket still applies
+            $lease->flat->syncStatus();
         });
 
-        return redirect()->route('admin.leases.index')->with('success', "Lease #{$lease->id} terminated. Flat #{$lease->flat?->flat_number} marked as vacant.");
+        return redirect()->route('admin.leases.index')->with('success', "Lease #{$lease->id} terminated. Flat {$lease->flat->flat_number} is now {$lease->flat->status}.");
     }
 }

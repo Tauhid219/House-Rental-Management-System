@@ -22,8 +22,8 @@ class Maintenance extends Model
 
     protected $casts = [
         'cost' => 'decimal:2',
-        'reported_date' => 'date',
-        'completed_date' => 'date',
+        'reported_date' => 'date:Y-m-d',
+        'completed_date' => 'date:Y-m-d',
     ];
 
     public function flat(): BelongsTo

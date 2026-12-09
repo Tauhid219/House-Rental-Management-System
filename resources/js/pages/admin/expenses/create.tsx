@@ -1,7 +1,7 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, Coins, FileText, Layers, Save, Sparkles } from 'lucide-react';
+import { ArrowLeft, Coins, FileText, Save, Sparkles } from 'lucide-react';
 import React from 'react';
 
 interface Props {
@@ -64,12 +64,12 @@ export default function ExpenseCreate({
                 title.toLowerCase().includes('salary') || title.toLowerCase().includes('imam') || title.toLowerCase().includes('caretaker')
                     ? 'salary'
                     : title.toLowerCase().includes('bill') || title.toLowerCase().includes('meter')
-                    ? 'utility'
-                    : title.toLowerCase().includes('service') || title.toLowerCase().includes('mistori')
-                    ? 'maintenance'
-                    : title.toLowerCase().includes('tax')
-                    ? 'tax'
-                    : prev.category,
+                      ? 'utility'
+                      : title.toLowerCase().includes('service') || title.toLowerCase().includes('mistori')
+                        ? 'maintenance'
+                        : title.toLowerCase().includes('tax')
+                          ? 'tax'
+                          : prev.category,
         }));
     };
 
@@ -134,10 +134,8 @@ export default function ExpenseCreate({
                                         className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
                                     />
                                     <div>
-                                        <div className="text-xs font-bold text-foreground">
-                                            Direct Expense (প্রত্যক্ষ খরচ)
-                                        </div>
-                                        <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                        <div className="text-foreground text-xs font-bold">Direct Expense (প্রত্যক্ষ খরচ)</div>
+                                        <div className="text-muted-foreground mt-0.5 text-[11px]">
                                             Statement #1: যেমন সমিতি, ডিশ বিল, ম্যানেজার/বুয়া, মিস্ত্রি, লিফট/জেনারেটর ইত্যাদি।
                                         </div>
                                     </div>
@@ -160,10 +158,8 @@ export default function ExpenseCreate({
                                         className="mt-0.5 text-purple-600 focus:ring-purple-500"
                                     />
                                     <div>
-                                        <div className="text-xs font-bold text-foreground">
-                                            Indirect Expense (পরোক্ষ খরচ)
-                                        </div>
-                                        <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                        <div className="text-foreground text-xs font-bold">Indirect Expense (পরোক্ষ খরচ)</div>
+                                        <div className="text-muted-foreground mt-0.5 text-[11px]">
                                             Statement #2: যেমন ব্যাংক কিস্তি, ইমাম বেতন, কেয়ারটেকার, দান/সদকা, মিটার বিল, ট্যাক্স ইত্যাদি।
                                         </div>
                                     </div>

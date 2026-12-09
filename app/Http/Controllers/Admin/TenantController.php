@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTenantRequest;
 use App\Http\Requests\Admin\UpdateTenantRequest;
+use App\Models\AdvanceInvoice;
+use App\Models\Lease;
+use App\Models\RentInvoice;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,6 +82,16 @@ class TenantController extends Controller
     {
         if ($tenant->activeLease) {
             return back()->with('error', "Cannot delete tenant {$tenant->name} because they currently hold an active lease.");
+        }
+
+        // Deleting would cascade away past leases, invoices, payments and advance receipts,
+        // silently rewriting historical financial reports.
+        $hasHistory = Lease::where('tenant_id', $tenant->id)->exists()
+            || RentInvoice::where('tenant_id', $tenant->id)->exists()
+            || AdvanceInvoice::where('tenant_id', $tenant->id)->exists();
+
+        if ($hasHistory) {
+            return back()->with('error', "Cannot delete tenant {$tenant->name} because they have lease or billing history. Mark them as a past tenant instead.");
         }
 
         $name = $tenant->name;

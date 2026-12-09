@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreFlatRequest;
 use App\Http\Requests\Admin\UpdateFlatRequest;
+use App\Models\AdvanceInvoice;
 use App\Models\Flat;
+use App\Models\Lease;
+use App\Models\Maintenance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -140,6 +143,16 @@ class FlatController extends Controller
     {
         if ($flat->activeLease) {
             return back()->with('error', "Cannot delete Flat {$flat->flat_number} because it has an active lease agreement.");
+        }
+
+        // Deleting would cascade away past leases, invoices, payments, advance receipts and
+        // maintenance costs, silently rewriting historical financial reports.
+        $hasHistory = Lease::where('flat_id', $flat->id)->exists()
+            || AdvanceInvoice::where('flat_id', $flat->id)->exists()
+            || Maintenance::where('flat_id', $flat->id)->exists();
+
+        if ($hasHistory) {
+            return back()->with('error', "Cannot delete Flat {$flat->flat_number} because it has lease, billing or maintenance history.");
         }
 
         $flatNumber = $flat->flat_number;

@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\BatchGenerateInvoiceRequest;
 use App\Http\Requests\Admin\StoreRentInvoiceRequest;
 use App\Models\Lease;
 use App\Models\RentInvoice;
+use App\Support\DocumentNumber;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -119,12 +120,7 @@ class RentInvoiceController extends Controller
         $totalUtility = $water + $service + $gas + $electricity + $internet + $guard;
         $totalPayable = max(0, $rent + $totalUtility + $other - $advance - $discount);
 
-        $monthStr = str_replace('-', '', $data['billing_month']);
-        $nextNum = RentInvoice::where('billing_month', $data['billing_month'])->count() + 1;
-        $invoiceNo = 'INV-'.$monthStr.'-'.str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
-
-        RentInvoice::create([
-            'invoice_no' => $invoiceNo,
+        $attributes = [
             'lease_id' => $lease->id,
             'tenant_id' => $lease->tenant_id,
             'billing_month' => $data['billing_month'],
@@ -146,7 +142,14 @@ class RentInvoiceController extends Controller
             'paid_amount' => 0.00,
             'due_date' => $data['due_date'] ?? Carbon::createFromFormat('Y-m', $data['billing_month'])->startOfMonth()->addDays(6)->toDateString(),
             'status' => 'unpaid',
-        ]);
+        ];
+
+        $invoiceNo = DB::transaction(function () use ($attributes, $data) {
+            $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', self::invoicePrefix($data['billing_month']), 4);
+            RentInvoice::create(['invoice_no' => $invoiceNo] + $attributes);
+
+            return $invoiceNo;
+        });
 
         return redirect()->route('admin.invoices.index')->with('success', "Invoice {$invoiceNo} created successfully.");
     }
@@ -168,8 +171,6 @@ class RentInvoiceController extends Controller
         }
 
         $createdCount = 0;
-        $monthStr = str_replace('-', '', $billingMonth);
-        $currentCount = RentInvoice::where('billing_month', $billingMonth)->count();
 
         DB::transaction(function () use (
             $activeLeases,
@@ -177,8 +178,6 @@ class RentInvoiceController extends Controller
             $dueDate,
             $overrideService,
             $other,
-            $monthStr,
-            &$currentCount,
             &$createdCount
         ) {
             foreach ($activeLeases as $lease) {
@@ -191,8 +190,7 @@ class RentInvoiceController extends Controller
                     continue;
                 }
 
-                $currentCount++;
-                $invoiceNo = 'INV-'.$monthStr.'-'.str_pad((string) $currentCount, 4, '0', STR_PAD_LEFT);
+                $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', self::invoicePrefix($billingMonth), 4);
 
                 $rent = (float) $lease->agreed_monthly_rent;
                 $water = (float) ($lease->default_water_bill ?? 0.00);
@@ -263,5 +261,10 @@ class RentInvoiceController extends Controller
         $invoice->delete();
 
         return redirect()->route('admin.invoices.index')->with('success', "Invoice {$no} deleted successfully.");
+    }
+
+    private static function invoicePrefix(string $billingMonth): string
+    {
+        return 'INV-'.str_replace('-', '', $billingMonth).'-';
     }
 }

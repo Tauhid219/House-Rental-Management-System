@@ -117,7 +117,6 @@ export default function FlatCreate({ commonAmenities }: CreateFlatProps) {
                                         className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                                     >
                                         <option value="vacant">Vacant (Available for Lease)</option>
-                                        <option value="occupied">Occupied</option>
                                         <option value="maintenance">Under Maintenance</option>
                                     </select>
                                     {errors.status && <p className="mt-1 text-[11px] text-rose-600">{errors.status}</p>}

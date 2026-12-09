@@ -1,9 +1,8 @@
-import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, Coins, FileText, Printer } from 'lucide-react';
-import React, { useState } from 'react';
+import { ArrowLeft, Printer } from 'lucide-react';
+import { useState } from 'react';
 
 interface ExpenseItem {
     id: number;
@@ -127,8 +126,8 @@ export default function DirectExpensesInvoice({ expenses, month, totalAmount }: 
 
                 {/* Subtitle / Scope Note */}
                 <div className="border-b border-slate-200 py-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-                    <strong>খরচের বিবরণ ও খাত:</strong> কল্যাণ সমিতি, ডিশ বিল, ম্যানেজার বেতন, বুয়া বেতন, স্যানিটারি মিস্ত্রি, ইলেকট্রিক
-                    মিস্ত্রি, লিফট সার্ভিস চার্জ, জেনারেটর সার্ভিস চার্জ ইত্যাদি ভবনের প্রত্যক্ষ পরিচালন সংক্রান্ত ব্যয়সমূহ।
+                    <strong>খরচের বিবরণ ও খাত:</strong> কল্যাণ সমিতি, ডিশ বিল, ম্যানেজার বেতন, বুয়া বেতন, স্যানিটারি মিস্ত্রি, ইলেকট্রিক মিস্ত্রি,
+                    লিফট সার্ভিস চার্জ, জেনারেটর সার্ভিস চার্জ ইত্যাদি ভবনের প্রত্যক্ষ পরিচালন সংক্রান্ত ব্যয়সমূহ।
                 </div>
 
                 {/* Expenses Table */}
@@ -158,7 +157,7 @@ export default function DirectExpensesInvoice({ expenses, month, totalAmount }: 
                                             {item.title}
                                             {item.notes && <span className="block text-[10px] font-normal text-slate-500">{item.notes}</span>}
                                         </td>
-                                        <td className="py-2.5 capitalize text-slate-600 dark:text-slate-400">{item.category}</td>
+                                        <td className="py-2.5 text-slate-600 capitalize dark:text-slate-400">{item.category}</td>
                                         <td className="py-2.5 text-slate-600 dark:text-slate-400">{item.expense_date}</td>
                                         <td className="py-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
                                             ৳{Number(item.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}

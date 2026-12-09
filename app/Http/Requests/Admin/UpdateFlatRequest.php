@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Flat;
+use App\Models\Lease;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,12 +32,29 @@ class UpdateFlatRequest extends FormRequest
             'gas_meter_no' => ['nullable', 'string', 'max:100'],
             'gas_card_no' => ['nullable', 'string', 'max:100'],
             'rent_cost' => ['required', 'numeric', 'min:0'],
-            'status' => ['required', 'in:vacant,occupied,maintenance'],
+            'status' => ['required', 'in:vacant,occupied,maintenance', $this->statusMustMatchLease(...)],
             'description' => ['nullable', 'string', 'max:3000'],
             'amenities' => ['nullable', 'array'],
             'amenities.*' => ['string'],
             'images' => ['nullable', 'array'],
             'images.*' => ['string'],
         ];
+    }
+
+    /**
+     * Occupancy follows the lease register: a flat with an active lease must stay "occupied"
+     * (terminate the lease instead), and only a leased flat can be "occupied".
+     */
+    private function statusMustMatchLease(string $attribute, mixed $value, Closure $fail): void
+    {
+        $flat = $this->route('flat');
+        $hasActiveLease = $flat instanceof Flat
+            && Lease::where('flat_id', $flat->id)->where('status', 'active')->exists();
+
+        if ($hasActiveLease && $value !== 'occupied') {
+            $fail('This flat has an active lease. Terminate the lease before changing its status.');
+        } elseif (! $hasActiveLease && $value === 'occupied') {
+            $fail('A flat can only be marked occupied by creating a lease for it.');
+        }
     }
 }

@@ -61,6 +61,7 @@ class MaintenanceAndExpenseTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('admin.expenses.store'), [
             'category' => 'utility',
+            'expense_type' => 'direct',
             'title' => 'Common Pump Motor Rewinding',
             'amount' => 4500.00,
             'expense_date' => now()->toDateString(),

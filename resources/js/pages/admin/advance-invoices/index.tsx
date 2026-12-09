@@ -2,7 +2,7 @@ import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
-import { Building2, Eye, FileCheck, PlusCircle, Trash2, Zap } from 'lucide-react';
+import { Building2, Eye, FileCheck, PlusCircle, Trash2 } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface AdvanceInvoiceItem {
@@ -211,9 +211,7 @@ export default function AdvanceInvoicesIndex({ advanceInvoices, filters, stats }
                             ) : (
                                 advanceInvoices.data.map((inv) => (
                                     <tr key={inv.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                                        <td className="px-5 py-3.5 font-mono font-bold text-blue-600 dark:text-blue-400">
-                                            {inv.advance_no}
-                                        </td>
+                                        <td className="px-5 py-3.5 font-mono font-bold text-blue-600 dark:text-blue-400">{inv.advance_no}</td>
                                         <td className="px-5 py-3.5">
                                             <div className="font-bold text-slate-900 dark:text-white">{inv.tenant?.name || 'Resident'}</div>
                                             <span className="text-[11px] text-slate-400">{inv.tenant?.phone}</span>

@@ -12,6 +12,17 @@ class Flat extends Model
 {
     use HasFactory;
 
+    /**
+     * Utility meter and card identifiers: needed in the admin portal, never on public pages.
+     */
+    public const PRIVATE_ATTRIBUTES = [
+        'electricity_meter_no',
+        'electricity_card_no',
+        'water_meter_no',
+        'gas_meter_no',
+        'gas_card_no',
+    ];
+
     protected $fillable = [
         'flat_number',
         'floor',
@@ -64,6 +75,27 @@ class Flat extends Model
     public function advanceInvoices(): HasMany
     {
         return $this->hasMany(AdvanceInvoice::class);
+    }
+
+    /**
+     * Recompute status from the flat's leases and maintenance tickets, the single source of
+     * truth: an active lease means occupied, otherwise an open ticket means maintenance,
+     * otherwise vacant. Called after any lease or maintenance-ticket change for the flat.
+     */
+    public function syncStatus(): void
+    {
+        $hasActiveLease = $this->leases()->where('status', 'active')->exists();
+        $hasOpenTicket = $this->maintenances()->whereIn('status', ['pending', 'in_progress'])->exists();
+
+        $status = match (true) {
+            $hasActiveLease => 'occupied',
+            $hasOpenTicket => 'maintenance',
+            default => 'vacant',
+        };
+
+        if ($this->status !== $status) {
+            $this->update(['status' => $status]);
+        }
     }
 
     public function scopeVacant(Builder $query): Builder
