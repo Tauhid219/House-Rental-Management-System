@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
@@ -164,13 +165,15 @@ export default function TenantsIndex({ tenants, filters, stats }: TenantsIndexPr
                     </div>
                 }
                 tools={
-                    <Link
-                        href="/admin/tenants/create"
-                        className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
-                    >
-                        <PlusCircle size={14} />
-                        <span>Register New Tenant</span>
-                    </Link>
+                    <Can permission="create tenants">
+                        <Link
+                            href="/admin/tenants/create"
+                            className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+                        >
+                            <PlusCircle size={14} />
+                            <span>Register New Tenant</span>
+                        </Link>
+                    </Can>
                 }
                 variant="primary"
                 noPadding
@@ -269,20 +272,24 @@ export default function TenantsIndex({ tenants, filters, stats }: TenantsIndexPr
                                                 >
                                                     <Eye size={15} />
                                                 </button>
-                                                <Link
-                                                    href={`/admin/tenants/${tenant.id}/edit`}
-                                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                                                    title="Edit profile"
-                                                >
-                                                    <Edit3 size={15} />
-                                                </Link>
-                                                <button
-                                                    onClick={() => handleDelete(tenant)}
-                                                    className="rounded p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30"
-                                                    title="Remove tenant"
-                                                >
-                                                    <Trash2 size={15} />
-                                                </button>
+                                                <Can permission="edit tenants">
+                                                    <Link
+                                                        href={`/admin/tenants/${tenant.id}/edit`}
+                                                        className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                                        title="Edit profile"
+                                                    >
+                                                        <Edit3 size={15} />
+                                                    </Link>
+                                                </Can>
+                                                <Can permission="delete tenants">
+                                                    <button
+                                                        onClick={() => handleDelete(tenant)}
+                                                        className="rounded p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30"
+                                                        title="Remove tenant"
+                                                    >
+                                                        <Trash2 size={15} />
+                                                    </button>
+                                                </Can>
                                             </div>
                                         </td>
                                     </tr>
@@ -466,12 +473,14 @@ export default function TenantsIndex({ tenants, filters, stats }: TenantsIndexPr
                         </div>
 
                         <div className="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-                            <Link
-                                href={`/admin/tenants/${selectedTenant.id}/edit`}
-                                className="rounded bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-                            >
-                                Edit Profile
-                            </Link>
+                            <Can permission="edit tenants">
+                                <Link
+                                    href={`/admin/tenants/${selectedTenant.id}/edit`}
+                                    className="rounded bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                                >
+                                    Edit Profile
+                                </Link>
+                            </Can>
                             <button
                                 onClick={() => setSelectedTenant(null)}
                                 className="rounded border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"

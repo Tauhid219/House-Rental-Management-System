@@ -1,4 +1,6 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
+import Can from '@/components/can';
+import { useCan } from '@/hooks/use-can';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
@@ -35,6 +37,7 @@ interface AdminNavItem {
     icon: LucideIcon;
     isActive: boolean;
     isExternal?: boolean;
+    permission?: string;
 }
 
 interface AdminNavSection {
@@ -51,6 +54,7 @@ interface AdminLayoutProps {
 export default function AdminLayout({ children, title, breadcrumbs = [] }: AdminLayoutProps) {
     const page = usePage<SharedData & { flash?: { success?: string; error?: string } }>();
     const { auth, flash } = page.props;
+    const can = useCan();
     const currentUrl = page.url;
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -144,7 +148,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
         router.post('/logout');
     };
 
-    const navItems: AdminNavSection[] = [
+    const allNavItems: AdminNavSection[] = [
         {
             category: 'MAIN',
             items: [
@@ -162,24 +166,28 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                 {
                     title: 'Flats & Units',
                     url: '/admin/flats',
+                    permission: 'view flats',
                     icon: Building2,
                     isActive: currentUrl.startsWith('/admin/flats'),
                 },
                 {
                     title: 'Tenants',
                     url: '/admin/tenants',
+                    permission: 'view tenants',
                     icon: Users,
                     isActive: currentUrl.startsWith('/admin/tenants'),
                 },
                 {
                     title: 'Lease Agreements',
                     url: '/admin/leases',
+                    permission: 'view leases',
                     icon: FileText,
                     isActive: currentUrl.startsWith('/admin/leases'),
                 },
                 {
                     title: 'Maintenance',
                     url: '/admin/maintenances',
+                    permission: 'view maintenances',
                     icon: Wrench,
                     isActive: currentUrl.startsWith('/admin/maintenances'),
                 },
@@ -191,24 +199,28 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                 {
                     title: 'Rent Invoices',
                     url: '/admin/invoices',
+                    permission: 'view invoices',
                     icon: Receipt,
                     isActive: currentUrl.startsWith('/admin/invoices'),
                 },
                 {
                     title: 'Advance Invoices',
                     url: '/admin/advance-invoices',
+                    permission: 'view invoices',
                     icon: FileCheck,
                     isActive: currentUrl.startsWith('/admin/advance-invoices'),
                 },
                 {
                     title: 'Payments & Receipts',
                     url: '/admin/payments',
+                    permission: 'view payments',
                     icon: CreditCard,
                     isActive: currentUrl.startsWith('/admin/payments'),
                 },
                 {
                     title: 'Building Expenses',
                     url: '/admin/expenses',
+                    permission: 'view expenses',
                     icon: Coins,
                     isActive: currentUrl.startsWith('/admin/expenses'),
                 },
@@ -220,6 +232,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                 {
                     title: 'Financial Reports',
                     url: '/admin/reports',
+                    permission: 'view reports',
                     icon: BarChart3,
                     isActive: currentUrl.startsWith('/admin/reports'),
                 },
@@ -231,6 +244,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                 {
                     title: 'Tour Inquiries / Leads',
                     url: '/admin/contacts',
+                    permission: 'view contacts',
                     icon: Mail,
                     isActive: currentUrl.startsWith('/admin/contacts'),
                 },
@@ -282,6 +296,11 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
         },
     ];
 
+    // Show only the sections this user may open
+    const navItems = allNavItems
+        .map((section) => ({ ...section, items: section.items.filter((item) => !item.permission || can(item.permission)) }))
+        .filter((section) => section.items.length > 0);
+
     return (
         <div className="flex min-h-screen flex-col bg-[#f4f6f9] font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100 print:block print:min-h-0 print:bg-white print:text-slate-900">
             {title && <Head title={title} />}
@@ -309,13 +328,17 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                             Dashboard
                         </Link>
                         <span>•</span>
-                        <Link href="/admin/flats" className="transition-colors hover:text-blue-600">
-                            Flats
-                        </Link>
+                        <Can permission="view flats">
+                            <Link href="/admin/flats" className="transition-colors hover:text-blue-600">
+                                Flats
+                            </Link>
+                        </Can>
                         <span>•</span>
-                        <Link href="/admin/contacts" className="transition-colors hover:text-blue-600">
-                            Inquiries
-                        </Link>
+                        <Can permission="view contacts">
+                            <Link href="/admin/contacts" className="transition-colors hover:text-blue-600">
+                                Inquiries
+                            </Link>
+                        </Can>
                     </div>
                 </div>
 
@@ -483,7 +506,9 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                     </div>
 
                     {/* Sidebar Footer */}
-                    <div className={`border-t border-[#4b545c] p-3 pb-16 lg:pb-3 text-center text-[10px] text-slate-400 ${!isSidebarOpen && 'lg:hidden'}`}>
+                    <div
+                        className={`border-t border-[#4b545c] p-3 pb-16 text-center text-[10px] text-slate-400 lg:pb-3 ${!isSidebarOpen && 'lg:hidden'}`}
+                    >
                         <span>Skyline Heights v3.1</span>
                     </div>
                 </aside>
@@ -576,41 +601,47 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                     <span>Dashboard</span>
                 </Link>
 
-                <Link
-                    href="/admin/flats"
-                    className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                        currentUrl.startsWith('/admin/flats')
-                            ? 'text-blue-600 dark:text-blue-400'
-                            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                >
-                    <Building2 size={18} />
-                    <span>Flats</span>
-                </Link>
+                <Can permission="view flats">
+                    <Link
+                        href="/admin/flats"
+                        className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+                            currentUrl.startsWith('/admin/flats')
+                                ? 'text-blue-600 dark:text-blue-400'
+                                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                        }`}
+                    >
+                        <Building2 size={18} />
+                        <span>Flats</span>
+                    </Link>
+                </Can>
 
-                <Link
-                    href="/admin/invoices"
-                    className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                        currentUrl.startsWith('/admin/invoices')
-                            ? 'text-blue-600 dark:text-blue-400'
-                            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                >
-                    <Receipt size={18} />
-                    <span>Invoices</span>
-                </Link>
+                <Can permission="view invoices">
+                    <Link
+                        href="/admin/invoices"
+                        className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+                            currentUrl.startsWith('/admin/invoices')
+                                ? 'text-blue-600 dark:text-blue-400'
+                                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                        }`}
+                    >
+                        <Receipt size={18} />
+                        <span>Invoices</span>
+                    </Link>
+                </Can>
 
-                <Link
-                    href="/admin/tenants"
-                    className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                        currentUrl.startsWith('/admin/tenants')
-                            ? 'text-blue-600 dark:text-blue-400'
-                            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                >
-                    <Users size={18} />
-                    <span>Tenants</span>
-                </Link>
+                <Can permission="view tenants">
+                    <Link
+                        href="/admin/tenants"
+                        className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+                            currentUrl.startsWith('/admin/tenants')
+                                ? 'text-blue-600 dark:text-blue-400'
+                                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                        }`}
+                    >
+                        <Users size={18} />
+                        <span>Tenants</span>
+                    </Link>
+                </Can>
 
                 <button
                     onClick={() => setIsMobileMenuOpen((prev) => !prev)}

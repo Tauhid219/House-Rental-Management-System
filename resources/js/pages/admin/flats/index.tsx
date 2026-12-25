@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
@@ -205,13 +206,15 @@ export default function FlatsIndex({ flats, filters, stats, floors }: FlatsIndex
                     </div>
                 }
                 tools={
-                    <Link
-                        href="/admin/flats/create"
-                        className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
-                    >
-                        <PlusCircle size={14} />
-                        <span>Add New Flat</span>
-                    </Link>
+                    <Can permission="create flats">
+                        <Link
+                            href="/admin/flats/create"
+                            className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+                        >
+                            <PlusCircle size={14} />
+                            <span>Add New Flat</span>
+                        </Link>
+                    </Can>
                 }
                 variant="primary"
                 noPadding
@@ -302,20 +305,24 @@ export default function FlatsIndex({ flats, filters, stats, floors }: FlatsIndex
                                                 >
                                                     <ExternalLink size={15} />
                                                 </Link>
-                                                <Link
-                                                    href={`/admin/flats/${flat.id}/edit`}
-                                                    title="Edit flat details"
-                                                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-amber-600 dark:hover:bg-slate-800"
-                                                >
-                                                    <Edit3 size={15} />
-                                                </Link>
-                                                <button
-                                                    onClick={() => handleDelete(flat)}
-                                                    title="Delete flat"
-                                                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                                >
-                                                    <Trash2 size={15} />
-                                                </button>
+                                                <Can permission="edit flats">
+                                                    <Link
+                                                        href={`/admin/flats/${flat.id}/edit`}
+                                                        title="Edit flat details"
+                                                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-amber-600 dark:hover:bg-slate-800"
+                                                    >
+                                                        <Edit3 size={15} />
+                                                    </Link>
+                                                </Can>
+                                                <Can permission="delete flats">
+                                                    <button
+                                                        onClick={() => handleDelete(flat)}
+                                                        title="Delete flat"
+                                                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
+                                                    >
+                                                        <Trash2 size={15} />
+                                                    </button>
+                                                </Can>
                                             </div>
                                         </td>
                                     </tr>

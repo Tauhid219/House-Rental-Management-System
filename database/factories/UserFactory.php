@@ -3,9 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
  * @extends Factory<User>
@@ -33,6 +35,20 @@ class UserFactory extends Factory
             'role' => 'manager',
             'status' => 'active',
         ];
+    }
+
+    /**
+     * Give the user the Spatie role matching their role column, as the application does.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            if (! Role::where('name', $user->role)->exists()) {
+                (new RolesAndPermissionsSeeder)->run();
+            }
+
+            $user->assignRole(Role::findOrCreate($user->role, 'web'));
+        });
     }
 
     public function admin(): static

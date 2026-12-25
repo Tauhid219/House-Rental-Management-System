@@ -1,4 +1,6 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
+import { useCan } from '@/hooks/use-can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
@@ -49,6 +51,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function ContactsIndex({ contacts, filters, stats }: ContactsIndexProps) {
+    const can = useCan();
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || 'all');
 
@@ -210,6 +213,7 @@ export default function ContactsIndex({ contacts, filters, stats }: ContactsInde
                                         </td>
                                         <td className="px-5 py-3.5 text-center">
                                             <select
+                                                disabled={!can('edit contacts')}
                                                 value={contact.status}
                                                 onChange={(e) => handleStatusChange(contact.id, e.target.value as 'new' | 'contacted' | 'closed')}
                                                 className={`cursor-pointer rounded border-0 px-2 py-1 text-[10px] font-bold tracking-wider uppercase focus:ring-1 focus:ring-blue-500 ${
@@ -226,13 +230,15 @@ export default function ContactsIndex({ contacts, filters, stats }: ContactsInde
                                             </select>
                                         </td>
                                         <td className="px-5 py-3.5 text-right">
-                                            <button
-                                                onClick={() => handleDelete(contact)}
-                                                title="Delete Inquiry"
-                                                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                            >
-                                                <Trash2 size={15} />
-                                            </button>
+                                            <Can permission="delete contacts">
+                                                <button
+                                                    onClick={() => handleDelete(contact)}
+                                                    title="Delete Inquiry"
+                                                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
+                                                >
+                                                    <Trash2 size={15} />
+                                                </button>
+                                            </Can>
                                         </td>
                                     </tr>
                                 ))

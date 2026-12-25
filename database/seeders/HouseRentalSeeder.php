@@ -15,63 +15,22 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
+use Illuminate\Support\Str;
 
 class HouseRentalSeeder extends Seeder
 {
     public function run(): void
     {
-        // 0. Reset Spatie cached permissions & Setup Roles/Permissions
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        if (app()->isProduction()) {
+            $this->command?->warn('Demo data is not seeded in production. Create the first administrator with: php artisan admin:create');
 
-        $roleNames = ['admin', 'manager', 'tenant'];
-        foreach ($roleNames as $roleName) {
-            Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+            return;
         }
 
-        $permissions = [
-            'view flats', 'create flats', 'edit flats', 'delete flats',
-            'view tenants', 'create tenants', 'edit tenants', 'delete tenants',
-            'view leases', 'create leases', 'edit leases', 'delete leases',
-            'view invoices', 'create invoices', 'edit invoices', 'delete invoices',
-            'view payments', 'create payments',
-            'view maintenances', 'create maintenances', 'edit maintenances',
-            'view expenses', 'create expenses', 'edit expenses',
-            'view reports',
-            'view contacts',
-            'view roles',
-            'manage roles',
-            'manage users',
-        ];
+        $this->call(RolesAndPermissionsSeeder::class);
 
-        foreach ($permissions as $perm) {
-            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
-        }
-
-        $adminRole = Role::findByName('admin', 'web');
-        $adminRole->syncPermissions(Permission::all());
-
-        $managerRole = Role::findByName('manager', 'web');
-        $managerRole->syncPermissions([
-            'view flats', 'create flats', 'edit flats',
-            'view tenants', 'create tenants', 'edit tenants',
-            'view leases', 'create leases', 'edit leases',
-            'view invoices', 'create invoices', 'edit invoices',
-            'view payments', 'create payments',
-            'view maintenances', 'create maintenances', 'edit maintenances',
-            'view expenses', 'create expenses', 'edit expenses',
-            'view reports',
-            'view contacts',
-        ]);
-
-        $tenantRole = Role::findByName('tenant', 'web');
-        $tenantRole->syncPermissions([
-            'view flats',
-            'view invoices',
-            'view payments',
-        ]);
+        $configuredPassword = config('app.demo_password');
+        $demoPassword = $configuredPassword ?: Str::password(16, symbols: false);
 
         // 1. Users
         $admin = User::firstOrCreate(
@@ -81,7 +40,7 @@ class HouseRentalSeeder extends Seeder
                 'phone' => '+8801711000001',
                 'role' => 'admin',
                 'status' => 'active',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make($demoPassword),
                 'email_verified_at' => now(),
             ]
         );
@@ -94,11 +53,15 @@ class HouseRentalSeeder extends Seeder
                 'phone' => '+8801711000002',
                 'role' => 'manager',
                 'status' => 'active',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make($demoPassword),
                 'email_verified_at' => now(),
             ]
         );
         $manager->syncRoles(['manager']);
+
+        if (! $configuredPassword && ($admin->wasRecentlyCreated || $manager->wasRecentlyCreated)) {
+            $this->command?->warn("Password for the new demo accounts (shown only once): {$demoPassword}");
+        }
 
         // 2. Flats
         $flatsData = [
@@ -339,7 +302,7 @@ class HouseRentalSeeder extends Seeder
                     'phone' => $tData['phone'],
                     'role' => 'tenant',
                     'status' => 'active',
-                    'password' => Hash::make('tenant123'),
+                    'password' => Hash::make($demoPassword),
                     'email_verified_at' => now(),
                 ]
             );

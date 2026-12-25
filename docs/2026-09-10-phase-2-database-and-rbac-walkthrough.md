@@ -113,15 +113,17 @@ $middleware->alias([
 ## 5. Seeded Test Data & Credentials
 
 ### 5.1 System Accounts
+Demo accounts are for development only. Their password comes from `DEMO_USER_PASSWORD` in `.env`; when that is empty, the seeder generates one and prints it.
+
 | Role | Name | Email | Default Password | Notes |
 |---|---|---|---|---|
-| **Super Admin** | Tauhidur Rahman | `admin@rental.com` | `password123` | Full system control |
-| **Property Manager** | Arif Hassan | `manager@rental.com` | `password123` | Daily operations, leases & billing |
-| **Tenant 1** | Tanvir Ahmed | `tanvir.ahmed@example.com` | `tenant123` | Occupies Flat 201-A |
-| **Tenant 2** | Dr. Nusrat Jahan | `dr.nusrat@example.com` | `tenant123` | Occupies Flat 301-A |
-| **Tenant 3** | Mahmudul Hasan | `mahmudul.h@example.com` | `tenant123` | Occupies Flat 401-A |
-| **Tenant 4** | Sabrina Sultana | `sabrina.s@example.com` | `tenant123` | Active resident candidate |
-| **Tenant 5** | Kamrul Islam | `kamrul.islam@example.com` | `tenant123` | Past tenant record |
+| **Super Admin** | Tauhidur Rahman | `admin@rental.com` | `DEMO_USER_PASSWORD` | Full system control |
+| **Property Manager** | Arif Hassan | `manager@rental.com` | `DEMO_USER_PASSWORD` | Daily operations, leases & billing |
+| **Tenant 1** | Tanvir Ahmed | `tanvir.ahmed@example.com` | `DEMO_USER_PASSWORD` | Occupies Flat 201-A |
+| **Tenant 2** | Dr. Nusrat Jahan | `dr.nusrat@example.com` | `DEMO_USER_PASSWORD` | Occupies Flat 301-A |
+| **Tenant 3** | Mahmudul Hasan | `mahmudul.h@example.com` | `DEMO_USER_PASSWORD` | Occupies Flat 401-A |
+| **Tenant 4** | Sabrina Sultana | `sabrina.s@example.com` | `DEMO_USER_PASSWORD` | Active resident candidate |
+| **Tenant 5** | Kamrul Islam | `kamrul.islam@example.com` | `DEMO_USER_PASSWORD` | Past tenant record |
 
 ### 5.2 Property Flats Summary
 - **Total Flats:** 10 units (Floors 1 to 5)

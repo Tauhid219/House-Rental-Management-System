@@ -107,6 +107,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Account Password
+    |--------------------------------------------------------------------------
+    |
+    | Password for the accounts created by the demo seeder on a development
+    | machine. When empty, a random one is generated and printed once.
+    |
+    */
+
+    'demo_password' => env('DEMO_USER_PASSWORD'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Maintenance Mode Driver
     |--------------------------------------------------------------------------
     |

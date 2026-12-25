@@ -76,12 +76,12 @@ export default function ExpenseEdit({
                 title.toLowerCase().includes('salary') || title.toLowerCase().includes('imam') || title.toLowerCase().includes('caretaker')
                     ? 'salary'
                     : title.toLowerCase().includes('bill') || title.toLowerCase().includes('meter')
-                    ? 'utility'
-                    : title.toLowerCase().includes('service') || title.toLowerCase().includes('mistori')
-                    ? 'maintenance'
-                    : title.toLowerCase().includes('tax')
-                    ? 'tax'
-                    : prev.category,
+                      ? 'utility'
+                      : title.toLowerCase().includes('service') || title.toLowerCase().includes('mistori')
+                        ? 'maintenance'
+                        : title.toLowerCase().includes('tax')
+                          ? 'tax'
+                          : prev.category,
         }));
     };
 
@@ -146,10 +146,8 @@ export default function ExpenseEdit({
                                         className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
                                     />
                                     <div>
-                                        <div className="text-xs font-bold text-foreground">
-                                            Direct Expense (প্রত্যক্ষ খরচ)
-                                        </div>
-                                        <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                        <div className="text-foreground text-xs font-bold">Direct Expense (প্রত্যক্ষ খরচ)</div>
+                                        <div className="text-muted-foreground mt-0.5 text-[11px]">
                                             Statement #1: যেমন সমিতি, ডিশ বিল, ম্যানেজার/বুয়া, মিস্ত্রি, লিফট/জেনারেটর ইত্যাদি।
                                         </div>
                                     </div>
@@ -172,10 +170,8 @@ export default function ExpenseEdit({
                                         className="mt-0.5 text-purple-600 focus:ring-purple-500"
                                     />
                                     <div>
-                                        <div className="text-xs font-bold text-foreground">
-                                            Indirect Expense (পরোক্ষ খরচ)
-                                        </div>
-                                        <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                        <div className="text-foreground text-xs font-bold">Indirect Expense (পরোক্ষ খরচ)</div>
+                                        <div className="text-muted-foreground mt-0.5 text-[11px]">
                                             Statement #2: যেমন ব্যাংক কিস্তি, ইমাম বেতন, কেয়ারটেকার, দান/সদকা, মিটার বিল, ট্যাক্স ইত্যাদি।
                                         </div>
                                     </div>
@@ -291,7 +287,7 @@ export default function ExpenseEdit({
                                 <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
                                     <span>Current file attached:</span>
                                     <a
-                                        href={`/storage/${expense.voucher_path}`}
+                                        href={`/admin/expenses/${expense.id}/voucher`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-0.5 text-blue-600 hover:underline dark:text-blue-400"

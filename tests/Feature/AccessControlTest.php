@@ -63,11 +63,17 @@ test('a user deactivated mid-session is logged out on the next request', functio
     $this->assertGuest();
 });
 
-test('managers and custom staff roles can use the portal', function (string $role) {
+test('admins, managers and custom staff roles can enter the portal', function (string $role) {
     $this->actingAs(User::factory()->create(['role' => $role]))
-        ->get('/admin/flats')
+        ->get('/dashboard')
         ->assertOk();
 })->with(['admin', 'manager', 'supervisor']);
+
+test('a custom role sees nothing beyond the dashboard until it is given permissions', function () {
+    $this->actingAs(User::factory()->create(['role' => 'supervisor']))
+        ->get('/admin/flats')
+        ->assertForbidden();
+});
 
 test('managers still cannot reach admin-only user management', function () {
     $this->actingAs(User::factory()->create())

@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
@@ -156,13 +157,15 @@ export default function LeasesIndex({ leases, filters, stats }: LeasesIndexProps
                     </div>
                 }
                 tools={
-                    <Link
-                        href="/admin/leases/create"
-                        className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
-                    >
-                        <PlusCircle size={14} />
-                        <span>Create Lease Agreement</span>
-                    </Link>
+                    <Can permission="create leases">
+                        <Link
+                            href="/admin/leases/create"
+                            className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+                        >
+                            <PlusCircle size={14} />
+                            <span>Create Lease Agreement</span>
+                        </Link>
+                    </Can>
                 }
                 variant="primary"
                 noPadding
@@ -227,14 +230,16 @@ export default function LeasesIndex({ leases, filters, stats }: LeasesIndexProps
                                         </td>
                                         <td className="px-5 py-3.5 text-right">
                                             {lease.status === 'active' ? (
-                                                <button
-                                                    onClick={() => handleTerminate(lease)}
-                                                    className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
-                                                    title="Terminate agreement and vacate flat"
-                                                >
-                                                    <XCircle size={13} />
-                                                    <span>Terminate</span>
-                                                </button>
+                                                <Can permission="edit leases">
+                                                    <button
+                                                        onClick={() => handleTerminate(lease)}
+                                                        className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+                                                        title="Terminate agreement and vacate flat"
+                                                    >
+                                                        <XCircle size={13} />
+                                                        <span>Terminate</span>
+                                                    </button>
+                                                </Can>
                                             ) : (
                                                 <span className="text-[11px] text-slate-400 italic">Archived</span>
                                             )}

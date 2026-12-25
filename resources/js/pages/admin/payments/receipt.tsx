@@ -1,3 +1,4 @@
+import Can from '@/components/can';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Building2, FileText, Printer } from 'lucide-react';
 
@@ -242,13 +243,15 @@ export default function PaymentReceipt({ payment }: Props) {
 
                 <div className="flex items-center gap-2.5">
                     {invoice && (
-                        <Link
-                            href={`/admin/invoices/${invoice.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
-                        >
-                            <FileText size={14} />
-                            <span>View Linked Invoice</span>
-                        </Link>
+                        <Can permission="view invoices">
+                            <Link
+                                href={`/admin/invoices/${invoice.id}`}
+                                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+                            >
+                                <FileText size={14} />
+                                <span>View Linked Invoice</span>
+                            </Link>
+                        </Can>
                     )}
                     <button
                         type="button"

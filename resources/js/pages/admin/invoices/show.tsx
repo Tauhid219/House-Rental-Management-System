@@ -1,3 +1,4 @@
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -352,13 +353,15 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                     </div>
 
                     {invoice.status !== 'paid' && (
-                        <Link
-                            href={`/admin/payments/create?invoice_id=${invoice.id}`}
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 sm:flex-none"
-                        >
-                            <CreditCard size={15} />
-                            <span>Record Payment</span>
-                        </Link>
+                        <Can permission="create payments">
+                            <Link
+                                href={`/admin/payments/create?invoice_id=${invoice.id}`}
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 sm:flex-none"
+                            >
+                                <CreditCard size={15} />
+                                <span>Record Payment</span>
+                            </Link>
+                        </Can>
                     )}
 
                     <button

@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
@@ -163,13 +164,15 @@ export default function PaymentsIndex({ payments, filters, stats }: PaymentsInde
                     </div>
                 }
                 tools={
-                    <Link
-                        href="/admin/payments/create"
-                        className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
-                    >
-                        <PlusCircle size={14} />
-                        <span>Record Payment Collection</span>
-                    </Link>
+                    <Can permission="create payments">
+                        <Link
+                            href="/admin/payments/create"
+                            className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
+                        >
+                            <PlusCircle size={14} />
+                            <span>Record Payment Collection</span>
+                        </Link>
+                    </Can>
                 }
                 variant="primary"
                 noPadding

@@ -60,9 +60,9 @@
 
 | রোল (Role) | ইমেইল (Email) | পাসওয়ার্ড (Password) | অনুমতি পরিধি |
 |---|---|---|---|
-| **Super Admin** | `admin@rental.com` | `password123` | সকল মডিউল, সেটিংস, রিপোর্ট ও মুছে ফেলার অধিকার |
-| **Property Manager** | `manager@rental.com` | `password123` | ফ্ল্যাট, লিজ, ইনভয়েস, পেমেন্ট, খরচ ও রিপোর্ট এন্ট্রি |
-| **Tenant** | `kamrul.islam@example.com` | `password123` | ব্যক্তিগত ভাড়া ইনভয়েস ও পেমেন্ট স্লিপ দেখার অধিকার |
+| **Super Admin** | `admin@rental.com` | `.env`-এর `DEMO_USER_PASSWORD` | সকল মডিউল, সেটিংস, রিপোর্ট ও মুছে ফেলার অধিকার |
+| **Property Manager** | `manager@rental.com` | `.env`-এর `DEMO_USER_PASSWORD` | ফ্ল্যাট, লিজ, ইনভয়েস, পেমেন্ট, খরচ ও রিপোর্ট এন্ট্রি |
+| **Tenant** | `kamrul.islam@example.com` | `.env`-এর `DEMO_USER_PASSWORD` | ব্যক্তিগত ভাড়া ইনভয়েস ও পেমেন্ট স্লিপ দেখার অধিকার |
 
 ---
 
@@ -111,7 +111,7 @@
 1. ভুল ইমেইল বা পাসওয়ার্ড দিয়ে লগইন করার চেষ্টা করুন। লাল কালারের ভ্যালিডেশন এরর প্রদর্শিত হবে।
 2. সঠিক তথ্য দিন:
    - **Email:** `admin@rental.com`
-   - **Password:** `password123`
+   - **Password:** `.env`-এর `DEMO_USER_PASSWORD` (খালি থাকলে seed করার সময় যেটি দেখানো হয়েছিল)
 3. "Sign In" এ ক্লিক করলে তাৎক্ষণিকভাবে আপনাকে `/dashboard` পেজে রিডাইরেক্ট করা হবে।
 
 ### ২.২ ড্যাশবোর্ড মেট্রিক্স ভেরিফিকেশন (`/dashboard`)

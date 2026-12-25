@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
@@ -176,13 +177,15 @@ export default function AdvanceInvoicesIndex({ advanceInvoices, filters, stats }
                     </div>
                 }
                 tools={
-                    <Link
-                        href="/admin/advance-invoices/create"
-                        className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
-                    >
-                        <PlusCircle size={14} />
-                        <span>Issue Advance Invoice (এডভান্স ইনভয়েস)</span>
-                    </Link>
+                    <Can permission="create invoices">
+                        <Link
+                            href="/admin/advance-invoices/create"
+                            className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+                        >
+                            <PlusCircle size={14} />
+                            <span>Issue Advance Invoice (এডভান্স ইনভয়েস)</span>
+                        </Link>
+                    </Can>
                 }
                 variant="primary"
                 noPadding
@@ -254,13 +257,15 @@ export default function AdvanceInvoicesIndex({ advanceInvoices, filters, stats }
                                                     <Eye size={13} />
                                                     <span>View Invoice</span>
                                                 </Link>
-                                                <button
-                                                    onClick={() => handleDelete(inv)}
-                                                    className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
-                                                    title="Delete invoice"
-                                                >
-                                                    <Trash2 size={15} />
-                                                </button>
+                                                <Can permission="delete invoices">
+                                                    <button
+                                                        onClick={() => handleDelete(inv)}
+                                                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                                                        title="Delete invoice"
+                                                    >
+                                                        <Trash2 size={15} />
+                                                    </button>
+                                                </Can>
                                             </div>
                                         </td>
                                     </tr>

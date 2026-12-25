@@ -12,7 +12,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            HouseRentalSeeder::class,
+            RolesAndPermissionsSeeder::class,
+            HouseRentalSeeder::class, // Demo data; skips itself in production
         ]);
     }
 }

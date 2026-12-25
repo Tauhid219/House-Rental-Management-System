@@ -1,5 +1,6 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
+import { useCan } from '@/hooks/use-can';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link } from '@inertiajs/react';
 import { AlertCircle, ArrowRight, BarChart3, Building2, Coins, CreditCard, TrendingUp } from 'lucide-react';
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export default function ReportIndex({ stats }: Props) {
+    const can = useCan();
     const breadcrumbs = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Financial Reports', href: '/admin/reports' },
@@ -60,7 +62,7 @@ export default function ReportIndex({ stats }: Props) {
                     value={`৳ ${stats.month_expenses.toLocaleString()}`}
                     label={`Operating Outflows (${stats.current_month})`}
                     icon={Coins}
-                    link="/admin/expenses"
+                    link={can('view expenses') ? '/admin/expenses' : undefined}
                     linkText="View Expense Ledger"
                 />
                 <AdminSmallBox

@@ -41,52 +41,73 @@ Route::middleware(['auth', 'staff'])->group(function () {
 
     Route::prefix('admin')->name('admin.')->group(function () {
         // Flats Management CRUD
-        Route::resource('flats', FlatController::class);
+        Route::resource('flats', FlatController::class)
+            ->middlewareFor(['index', 'show'], 'permission:view flats')
+            ->middlewareFor(['create', 'store'], 'permission:create flats')
+            ->middlewareFor(['edit', 'update'], 'permission:edit flats')
+            ->middlewareFor('destroy', 'permission:delete flats');
 
         // Tenants Management CRUD
-        Route::resource('tenants', TenantController::class);
+        Route::resource('tenants', TenantController::class)
+            ->middlewareFor(['index', 'show'], 'permission:view tenants')
+            ->middlewareFor(['create', 'store'], 'permission:create tenants')
+            ->middlewareFor(['edit', 'update'], 'permission:edit tenants')
+            ->middlewareFor('destroy', 'permission:delete tenants');
 
         // Leases Management
-        Route::get('leases', [LeaseController::class, 'index'])->name('leases.index');
-        Route::get('leases/create', [LeaseController::class, 'create'])->name('leases.create');
-        Route::post('leases', [LeaseController::class, 'store'])->name('leases.store');
-        Route::post('leases/{lease}/terminate', [LeaseController::class, 'terminate'])->name('leases.terminate');
+        Route::get('leases', [LeaseController::class, 'index'])->name('leases.index')->middleware('permission:view leases');
+        Route::get('leases/create', [LeaseController::class, 'create'])->name('leases.create')->middleware('permission:create leases');
+        Route::post('leases', [LeaseController::class, 'store'])->name('leases.store')->middleware('permission:create leases');
+        Route::post('leases/{lease}/terminate', [LeaseController::class, 'terminate'])->name('leases.terminate')->middleware('permission:edit leases');
 
         // Rent Invoices & Billing
-        Route::get('invoices', [RentInvoiceController::class, 'index'])->name('invoices.index');
-        Route::get('invoices/create', [RentInvoiceController::class, 'create'])->name('invoices.create');
-        Route::post('invoices', [RentInvoiceController::class, 'store'])->name('invoices.store');
-        Route::post('invoices/batch', [RentInvoiceController::class, 'generateBatch'])->name('invoices.batch');
-        Route::get('invoices/{invoice}', [RentInvoiceController::class, 'show'])->name('invoices.show');
-        Route::delete('invoices/{invoice}', [RentInvoiceController::class, 'destroy'])->name('invoices.destroy');
+        Route::get('invoices', [RentInvoiceController::class, 'index'])->name('invoices.index')->middleware('permission:view invoices');
+        Route::get('invoices/create', [RentInvoiceController::class, 'create'])->name('invoices.create')->middleware('permission:create invoices');
+        Route::post('invoices', [RentInvoiceController::class, 'store'])->name('invoices.store')->middleware('permission:create invoices');
+        Route::post('invoices/batch', [RentInvoiceController::class, 'generateBatch'])->name('invoices.batch')->middleware('permission:create invoices');
+        Route::get('invoices/{invoice}', [RentInvoiceController::class, 'show'])->name('invoices.show')->middleware('permission:view invoices');
+        Route::delete('invoices/{invoice}', [RentInvoiceController::class, 'destroy'])->name('invoices.destroy')->middleware('permission:delete invoices');
 
         // Advance Rent Invoices (Client Meter Verification Acknowledgement)
-        Route::resource('advance-invoices', AdvanceInvoiceController::class);
+        Route::resource('advance-invoices', AdvanceInvoiceController::class)
+            ->middlewareFor(['index', 'show'], 'permission:view invoices')
+            ->middlewareFor(['create', 'store'], 'permission:create invoices')
+            ->middlewareFor(['edit', 'update'], 'permission:edit invoices')
+            ->middlewareFor('destroy', 'permission:delete invoices');
 
         // Payments Collection & Transactions
-        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
-        Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
-        Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
-        Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
+        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index')->middleware('permission:view payments');
+        Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create')->middleware('permission:create payments');
+        Route::post('payments', [PaymentController::class, 'store'])->name('payments.store')->middleware('permission:create payments');
+        Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt')->middleware('permission:view payments');
 
         // Flat Maintenance Management
-        Route::resource('maintenances', MaintenanceController::class);
+        Route::resource('maintenances', MaintenanceController::class)
+            ->middlewareFor(['index', 'show'], 'permission:view maintenances')
+            ->middlewareFor(['create', 'store'], 'permission:create maintenances')
+            ->middlewareFor(['edit', 'update'], 'permission:edit maintenances')
+            ->middlewareFor('destroy', 'permission:delete maintenances');
 
         // Building Operational Expenses (Direct & Indirect Separate Statements)
-        Route::get('expenses/direct-invoice', [ExpenseController::class, 'directInvoice'])->name('expenses.direct-invoice');
-        Route::get('expenses/indirect-invoice', [ExpenseController::class, 'indirectInvoice'])->name('expenses.indirect-invoice');
-        Route::resource('expenses', ExpenseController::class);
+        Route::get('expenses/direct-invoice', [ExpenseController::class, 'directInvoice'])->name('expenses.direct-invoice')->middleware('permission:view expenses');
+        Route::get('expenses/indirect-invoice', [ExpenseController::class, 'indirectInvoice'])->name('expenses.indirect-invoice')->middleware('permission:view expenses');
+        Route::get('expenses/{expense}/voucher', [ExpenseController::class, 'voucher'])->name('expenses.voucher')->middleware('permission:view expenses');
+        Route::resource('expenses', ExpenseController::class)
+            ->middlewareFor(['index', 'show'], 'permission:view expenses')
+            ->middlewareFor(['create', 'store'], 'permission:create expenses')
+            ->middlewareFor(['edit', 'update'], 'permission:edit expenses')
+            ->middlewareFor('destroy', 'permission:delete expenses');
 
         // Financial & Collection Reports
-        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('reports/collection', [ReportController::class, 'collection'])->name('reports.collection');
-        Route::get('reports/dues', [ReportController::class, 'dueList'])->name('reports.dues');
-        Route::get('reports/income-expense', [ReportController::class, 'incomeExpense'])->name('reports.income-expense');
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:view reports');
+        Route::get('reports/collection', [ReportController::class, 'collection'])->name('reports.collection')->middleware('permission:view reports');
+        Route::get('reports/dues', [ReportController::class, 'dueList'])->name('reports.dues')->middleware('permission:view reports');
+        Route::get('reports/income-expense', [ReportController::class, 'incomeExpense'])->name('reports.income-expense')->middleware('permission:view reports');
 
         // Website Inquiries & Leads
-        Route::get('contacts', [ContactInquiryController::class, 'index'])->name('contacts.index');
-        Route::patch('contacts/{contact}/status', [ContactInquiryController::class, 'updateStatus'])->name('contacts.status');
-        Route::delete('contacts/{contact}', [ContactInquiryController::class, 'destroy'])->name('contacts.destroy');
+        Route::get('contacts', [ContactInquiryController::class, 'index'])->name('contacts.index')->middleware('permission:view contacts');
+        Route::patch('contacts/{contact}/status', [ContactInquiryController::class, 'updateStatus'])->name('contacts.status')->middleware('permission:edit contacts');
+        Route::delete('contacts/{contact}', [ContactInquiryController::class, 'destroy'])->name('contacts.destroy')->middleware('permission:delete contacts');
 
         // Admin Profile & Account Settings
         Route::get('profile', [AdminProfileController::class, 'edit'])->name('profile.edit');

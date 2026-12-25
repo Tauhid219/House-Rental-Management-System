@@ -11,9 +11,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExpenseController extends Controller
 {
+    /** Vouchers are financial records: keep them off the public disk. */
+    private const VOUCHER_DISK = 'local';
+
     public function index(Request $request): Response
     {
         $query = Expense::query();
@@ -143,8 +147,7 @@ class ExpenseController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('voucher_file')) {
-            $path = $request->file('voucher_file')->store('vouchers', 'public');
-            $data['voucher_path'] = '/storage/'.$path;
+            $data['voucher_path'] = $request->file('voucher_file')->store('vouchers', self::VOUCHER_DISK);
         }
 
         unset($data['voucher_file']);
@@ -155,6 +158,22 @@ class ExpenseController extends Controller
             'success',
             "Operational expense '{$expense->title}' logged successfully."
         );
+    }
+
+    public function voucher(Expense $expense): StreamedResponse
+    {
+        $disk = Storage::disk(self::VOUCHER_DISK);
+
+        abort_unless($expense->voucher_path && $disk->exists($expense->voucher_path), 404);
+
+        return $disk->response($expense->voucher_path);
+    }
+
+    private function deleteVoucher(Expense $expense): void
+    {
+        if ($expense->voucher_path) {
+            Storage::disk(self::VOUCHER_DISK)->delete($expense->voucher_path);
+        }
     }
 
     public function edit(Expense $expense): Response
@@ -198,12 +217,8 @@ class ExpenseController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('voucher_file')) {
-            if ($expense->voucher_path && str_starts_with($expense->voucher_path, '/storage/')) {
-                $oldPath = str_replace('/storage/', '', $expense->voucher_path);
-                Storage::disk('public')->delete($oldPath);
-            }
-            $path = $request->file('voucher_file')->store('vouchers', 'public');
-            $data['voucher_path'] = '/storage/'.$path;
+            $this->deleteVoucher($expense);
+            $data['voucher_path'] = $request->file('voucher_file')->store('vouchers', self::VOUCHER_DISK);
         }
 
         unset($data['voucher_file']);
@@ -218,10 +233,7 @@ class ExpenseController extends Controller
 
     public function destroy(Expense $expense): RedirectResponse
     {
-        if ($expense->voucher_path && str_starts_with($expense->voucher_path, '/storage/')) {
-            $oldPath = str_replace('/storage/', '', $expense->voucher_path);
-            Storage::disk('public')->delete($oldPath);
-        }
+        $this->deleteVoucher($expense);
 
         $title = $expense->title;
         $expense->delete();

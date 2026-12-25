@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/react';
@@ -153,27 +154,33 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
             <AdminCard variant="default" className="mb-6">
                 <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 md:flex-row md:items-center md:justify-between dark:border-slate-800">
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <button
-                            onClick={() => setIsBatchModalOpen(true)}
-                            className="inline-flex items-center gap-1.5 rounded bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-indigo-700"
-                        >
-                            <Zap size={14} />
-                            <span>Batch Generate Monthly Invoices</span>
-                        </button>
-                        <Link
-                            href="/admin/invoices/create"
-                            className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
-                        >
-                            <PlusCircle size={14} />
-                            <span>Create Single Invoice</span>
-                        </Link>
-                        <Link
-                            href="/admin/payments/create"
-                            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                        >
-                            <CreditCard size={14} />
-                            <span>Record Payment Collection</span>
-                        </Link>
+                        <Can permission="create invoices">
+                            <button
+                                onClick={() => setIsBatchModalOpen(true)}
+                                className="inline-flex items-center gap-1.5 rounded bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-indigo-700"
+                            >
+                                <Zap size={14} />
+                                <span>Batch Generate Monthly Invoices</span>
+                            </button>
+                        </Can>
+                        <Can permission="create invoices">
+                            <Link
+                                href="/admin/invoices/create"
+                                className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
+                            >
+                                <PlusCircle size={14} />
+                                <span>Create Single Invoice</span>
+                            </Link>
+                        </Can>
+                        <Can permission="create payments">
+                            <Link
+                                href="/admin/payments/create"
+                                className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            >
+                                <CreditCard size={14} />
+                                <span>Record Payment Collection</span>
+                            </Link>
+                        </Can>
                     </div>
                 </div>
 
@@ -315,22 +322,26 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
                                         <span>View / PDF</span>
                                     </Link>
                                     {inv.status !== 'paid' && (
-                                        <Link
-                                            href={`/admin/payments/create?invoice_id=${inv.id}`}
-                                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-emerald-600 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-                                        >
-                                            <CreditCard size={14} />
-                                            <span>Collect</span>
-                                        </Link>
+                                        <Can permission="create payments">
+                                            <Link
+                                                href={`/admin/payments/create?invoice_id=${inv.id}`}
+                                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-emerald-600 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                                            >
+                                                <CreditCard size={14} />
+                                                <span>Collect</span>
+                                            </Link>
+                                        </Can>
                                     )}
                                     {Number(inv.paid_amount) === 0 && (
-                                        <button
-                                            onClick={() => handleDelete(inv)}
-                                            title="Delete Invoice"
-                                            className="rounded p-2 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                        >
-                                            <Trash2 size={15} />
-                                        </button>
+                                        <Can permission="delete invoices">
+                                            <button
+                                                onClick={() => handleDelete(inv)}
+                                                title="Delete Invoice"
+                                                className="rounded p-2 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
+                                            >
+                                                <Trash2 size={15} />
+                                            </button>
+                                        </Can>
                                     )}
                                 </div>
                             </div>
@@ -410,23 +421,27 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
                                                     <span>View</span>
                                                 </Link>
                                                 {inv.status !== 'paid' && (
-                                                    <Link
-                                                        href={`/admin/payments/create?invoice_id=${inv.id}`}
-                                                        title="Collect Payment"
-                                                        className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-                                                    >
-                                                        <CreditCard size={13} />
-                                                        <span>Collect</span>
-                                                    </Link>
+                                                    <Can permission="create payments">
+                                                        <Link
+                                                            href={`/admin/payments/create?invoice_id=${inv.id}`}
+                                                            title="Collect Payment"
+                                                            className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                                                        >
+                                                            <CreditCard size={13} />
+                                                            <span>Collect</span>
+                                                        </Link>
+                                                    </Can>
                                                 )}
                                                 {Number(inv.paid_amount) === 0 && (
-                                                    <button
-                                                        onClick={() => handleDelete(inv)}
-                                                        title="Delete Invoice"
-                                                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                                    >
-                                                        <Trash2 size={14} />
-                                                    </button>
+                                                    <Can permission="delete invoices">
+                                                        <button
+                                                            onClick={() => handleDelete(inv)}
+                                                            title="Delete Invoice"
+                                                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
+                                                        >
+                                                            <Trash2 size={14} />
+                                                        </button>
+                                                    </Can>
                                                 )}
                                             </div>
                                         </td>

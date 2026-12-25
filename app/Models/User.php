@@ -59,6 +59,14 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isLastActiveAdmin(): bool
+    {
+        return $this->isAdmin() && ! static::where('role', 'admin')
+            ->where('status', 'active')
+            ->whereKeyNot($this->getKey())
+            ->exists();
+    }
+
     public function isManager(): bool
     {
         return $this->role === 'manager';

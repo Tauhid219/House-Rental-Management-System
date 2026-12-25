@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
@@ -75,12 +76,14 @@ export default function LeaseCreate({ vacantFlats, tenants }: CreateLeaseProps) 
                             new flat unit or terminate an existing active lease.
                         </p>
                         <div className="mt-4 flex gap-3">
-                            <Link
-                                href="/admin/flats/create"
-                                className="rounded bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700"
-                            >
-                                Register New Flat
-                            </Link>
+                            <Can permission="create flats">
+                                <Link
+                                    href="/admin/flats/create"
+                                    className="rounded bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700"
+                                >
+                                    Register New Flat
+                                </Link>
+                            </Can>
                             <Link
                                 href="/admin/leases"
                                 className="rounded border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-50"

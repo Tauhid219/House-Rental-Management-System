@@ -1,5 +1,6 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import { AlertCircle, ArrowLeft, Calendar, Coins, CreditCard, Download, ExternalLink, Printer, Search } from 'lucide-react';
@@ -257,12 +258,14 @@ export default function ReportDues({ invoices, filters, summary }: Props) {
                                             </td>
                                             <td className="px-4 py-3 text-right whitespace-nowrap print:hidden">
                                                 <div className="inline-flex items-center gap-1.5">
-                                                    <Link
-                                                        href={`/admin/payments/create?invoice_id=${inv.id}`}
-                                                        className="rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-700"
-                                                    >
-                                                        Collect
-                                                    </Link>
+                                                    <Can permission="create payments">
+                                                        <Link
+                                                            href={`/admin/payments/create?invoice_id=${inv.id}`}
+                                                            className="rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-700"
+                                                        >
+                                                            Collect
+                                                        </Link>
+                                                    </Can>
                                                     <Link
                                                         href={`/admin/invoices/${inv.id}`}
                                                         title="View Invoice"

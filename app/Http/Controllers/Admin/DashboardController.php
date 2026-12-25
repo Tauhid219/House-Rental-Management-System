@@ -8,14 +8,21 @@ use App\Models\Flat;
 use App\Models\Lease;
 use App\Models\RentInvoice;
 use App\Models\Tenant;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        // Figures the user has no permission to see are sent as null, not merely hidden in the UI.
+        $user = $request->user();
+        $canLeases = $user->can('view leases');
+        $canInvoices = $user->can('view invoices');
+        $canContacts = $user->can('view contacts');
+
         $totalFlats = Flat::count();
         $vacantFlats = Flat::where('status', 'vacant')->count();
         $occupiedFlats = Flat::where('status', 'occupied')->count();
@@ -52,17 +59,17 @@ class DashboardController extends Controller
                 'vacant_flats' => $vacantFlats,
                 'occupied_flats' => $occupiedFlats,
                 'maintenance_flats' => $maintenanceFlats,
-                'active_tenants' => $activeTenants,
-                'active_leases' => $activeLeases,
-                'monthly_rent_expected' => (float) $monthlyRentExpected,
-                'pending_invoices_count' => $pendingInvoicesCount,
-                'pending_invoices_sum' => (float) $pendingInvoicesSum,
-                'paid_invoices_sum' => (float) $paidInvoicesSum,
-                'new_contacts_count' => $newContactsCount,
+                'active_tenants' => $user->can('view tenants') ? $activeTenants : null,
+                'active_leases' => $canLeases ? $activeLeases : null,
+                'monthly_rent_expected' => $canLeases ? (float) $monthlyRentExpected : null,
+                'pending_invoices_count' => $canInvoices ? $pendingInvoicesCount : null,
+                'pending_invoices_sum' => $canInvoices ? (float) $pendingInvoicesSum : null,
+                'paid_invoices_sum' => $canInvoices ? (float) $paidInvoicesSum : null,
+                'new_contacts_count' => $canContacts ? $newContactsCount : null,
                 'occupancy_rate' => $totalFlats > 0 ? round(($occupiedFlats / $totalFlats) * 100, 1) : 0,
             ],
-            'recentLeases' => $recentLeases,
-            'recentContacts' => $recentContacts,
+            'recentLeases' => $canLeases ? $recentLeases : [],
+            'recentContacts' => $canContacts ? $recentContacts : [],
             'flatsByFloor' => $flatsByFloor,
         ]);
     }

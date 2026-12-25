@@ -1,5 +1,6 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import { AlertTriangle, Building2, CheckCircle2, Clock, Edit, Filter, PlusCircle, Search, Trash2, Wrench } from 'lucide-react';
@@ -95,13 +96,15 @@ export default function MaintenanceIndex({ maintenances, filters, stats, flats }
                 title="Maintenance Work Orders"
                 icon={Wrench}
                 headerAction={
-                    <Link
-                        href="/admin/maintenances/create"
-                        className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-                    >
-                        <PlusCircle size={14} />
-                        <span>Log Repair Ticket</span>
-                    </Link>
+                    <Can permission="create maintenances">
+                        <Link
+                            href="/admin/maintenances/create"
+                            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                        >
+                            <PlusCircle size={14} />
+                            <span>Log Repair Ticket</span>
+                        </Link>
+                    </Can>
                 }
             >
                 {/* Search and Filters */}
@@ -216,20 +219,24 @@ export default function MaintenanceIndex({ maintenances, filters, stats, flats }
                                         </td>
                                         <td className="px-4 py-3 text-right whitespace-nowrap">
                                             <div className="inline-flex items-center gap-1">
-                                                <Link
-                                                    href={`/admin/maintenances/${item.id}/edit`}
-                                                    title="Edit / Update Status"
-                                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
-                                                >
-                                                    <Edit size={14} />
-                                                </Link>
-                                                <button
-                                                    onClick={() => handleDelete(item)}
-                                                    title="Delete Record"
-                                                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                                >
-                                                    <Trash2 size={14} />
-                                                </button>
+                                                <Can permission="edit maintenances">
+                                                    <Link
+                                                        href={`/admin/maintenances/${item.id}/edit`}
+                                                        title="Edit / Update Status"
+                                                        className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
+                                                    >
+                                                        <Edit size={14} />
+                                                    </Link>
+                                                </Can>
+                                                <Can permission="delete maintenances">
+                                                    <button
+                                                        onClick={() => handleDelete(item)}
+                                                        title="Delete Record"
+                                                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
+                                                    >
+                                                        <Trash2 size={14} />
+                                                    </button>
+                                                </Can>
                                             </div>
                                         </td>
                                     </tr>

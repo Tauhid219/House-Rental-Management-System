@@ -1,5 +1,6 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
+import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import { Building2, Coins, Edit, ExternalLink, FileText, Filter, PlusCircle, Search, Trash2, Users, Wrench } from 'lucide-react';
@@ -132,13 +133,15 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                             <FileText size={13} />
                             <span>Indirect Invoice #2</span>
                         </Link>
-                        <Link
-                            href="/admin/expenses/create"
-                            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-                        >
-                            <PlusCircle size={14} />
-                            <span>Record New Expense</span>
-                        </Link>
+                        <Can permission="create expenses">
+                            <Link
+                                href="/admin/expenses/create"
+                                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                            >
+                                <PlusCircle size={14} />
+                                <span>Record New Expense</span>
+                            </Link>
+                        </Can>
                     </div>
                 }
             >
@@ -256,7 +259,7 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                                         <td className="px-4 py-3 text-center whitespace-nowrap">
                                             {item.voucher_path ? (
                                                 <a
-                                                    href={item.voucher_path}
+                                                    href={`/admin/expenses/${item.id}/voucher`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-blue-600 hover:underline dark:bg-slate-800 dark:text-blue-400"
@@ -271,20 +274,24 @@ export default function ExpenseIndex({ expenses, filters, stats }: Props) {
                                         </td>
                                         <td className="px-4 py-3 text-right whitespace-nowrap">
                                             <div className="inline-flex items-center gap-1">
-                                                <Link
-                                                    href={`/admin/expenses/${item.id}/edit`}
-                                                    title="Edit Expense"
-                                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
-                                                >
-                                                    <Edit size={14} />
-                                                </Link>
-                                                <button
-                                                    onClick={() => handleDelete(item)}
-                                                    title="Delete Expense"
-                                                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                                >
-                                                    <Trash2 size={14} />
-                                                </button>
+                                                <Can permission="edit expenses">
+                                                    <Link
+                                                        href={`/admin/expenses/${item.id}/edit`}
+                                                        title="Edit Expense"
+                                                        className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
+                                                    >
+                                                        <Edit size={14} />
+                                                    </Link>
+                                                </Can>
+                                                <Can permission="delete expenses">
+                                                    <button
+                                                        onClick={() => handleDelete(item)}
+                                                        title="Delete Expense"
+                                                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
+                                                    >
+                                                        <Trash2 size={14} />
+                                                    </button>
+                                                </Can>
                                             </div>
                                         </td>
                                     </tr>

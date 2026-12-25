@@ -22,3 +22,6 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+# Client records with real tenant data: keep locally, never commit
+/docs/*Rent Invoice.csv

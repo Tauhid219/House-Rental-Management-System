@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,30 +20,23 @@ class RoleController extends Controller
 
     /**
      * Group available permissions into human-readable functional categories.
+     *
+     * Role and user management is reserved for the admin role, so those permissions are
+     * not offered for other roles, where they would have no effect.
      */
-    protected function getGroupedPermissions(): array
+    protected function getGroupedPermissions(?Role $role = null): array
     {
-        $permissions = Permission::all();
-
-        $groups = [
-            'Flats & Properties' => ['view flats', 'create flats', 'edit flats', 'delete flats'],
-            'Tenants Directory' => ['view tenants', 'create tenants', 'edit tenants', 'delete tenants'],
-            'Lease Agreements' => ['view leases', 'create leases', 'edit leases', 'delete leases'],
-            'Rent Invoices & Billing' => ['view invoices', 'create invoices', 'edit invoices', 'delete invoices'],
-            'Payments & Receipts' => ['view payments', 'create payments'],
-            'Property Maintenance' => ['view maintenances', 'create maintenances', 'edit maintenances'],
-            'Building Expenses' => ['view expenses', 'create expenses', 'edit expenses'],
-            'Financial Reports' => ['view reports'],
-            'Tour Leads & Inquiries' => ['view contacts'],
-            'Access Control (RBAC)' => ['view roles', 'manage roles', 'manage users'],
-        ];
-
-        $grouped = [];
-        foreach ($groups as $category => $permNames) {
-            $grouped[$category] = $permissions->filter(fn ($p) => in_array($p->name, $permNames))->values();
+        $groups = Permissions::GROUPS;
+        if ($role?->name !== 'admin') {
+            unset($groups[Permissions::ACCESS_CONTROL_GROUP]);
         }
 
-        return $grouped;
+        $permissions = Permission::all();
+
+        return array_map(
+            fn (array $names) => $permissions->whereIn('name', $names)->values(),
+            $groups,
+        );
     }
 
     /**
@@ -108,7 +102,7 @@ class RoleController extends Controller
         return Inertia::render('admin/roles/edit', [
             'role' => $role,
             'rolePermissions' => $role->permissions->pluck('name')->toArray(),
-            'groupedPermissions' => $this->getGroupedPermissions(),
+            'groupedPermissions' => $this->getGroupedPermissions($role),
             'isProtected' => in_array($role->name, $this->protectedRoles),
         ]);
     }
