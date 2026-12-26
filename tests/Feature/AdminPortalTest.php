@@ -81,7 +81,6 @@ class AdminPortalTest extends TestCase
             'flat_id' => $flat->id,
             'start_date' => now()->toDateString(),
             'agreed_monthly_rent' => 45000,
-            'security_deposit' => 90000,
             'status' => 'active',
         ]);
 
@@ -115,7 +114,6 @@ class AdminPortalTest extends TestCase
             'flat_id' => $flat->id,
             'start_date' => now()->subMonths(6)->toDateString(),
             'agreed_monthly_rent' => 45000,
-            'security_deposit' => 90000,
             'status' => 'active',
         ]);
 

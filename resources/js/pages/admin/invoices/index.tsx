@@ -1,6 +1,7 @@
 import AdminCard from '@/components/admin/admin-card';
 import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
+import { toDateInput } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/react';
 import { CreditCard, ExternalLink, PlusCircle, Receipt, Trash2, X, Zap } from 'lucide-react';
@@ -86,7 +87,7 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
         reset: resetBatch,
     } = useForm({
         billing_month: currentMonth,
-        due_date: new Date(new Date().getFullYear(), new Date().getMonth(), 10).toISOString().split('T')[0],
+        due_date: toDateInput(new Date(new Date().getFullYear(), new Date().getMonth(), 7)),
         utility_charges: 3000,
         other_charges: 0,
     });

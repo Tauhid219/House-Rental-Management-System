@@ -1,6 +1,7 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
 import AdminLayout from '@/layouts/admin-layout';
+import { toDateInput } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, BarChart3, Calendar, Coins, Download, Printer, TrendingDown, TrendingUp } from 'lucide-react';
 import React, { useState } from 'react';
@@ -18,6 +19,8 @@ interface Props {
         end_date: string;
     };
     summary: {
+        rent_collected: number;
+        advance_used: number;
         total_income: number;
         total_expenses: number;
         net_income: number;
@@ -55,14 +58,14 @@ export default function ReportIncomeExpense({ filters, summary, monthlyTrend }: 
         let end = '';
 
         if (type === 'this_year') {
-            start = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
-            end = now.toISOString().split('T')[0];
+            start = toDateInput(new Date(now.getFullYear(), 0, 1));
+            end = toDateInput(now);
         } else if (type === 'this_month') {
-            start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-            end = now.toISOString().split('T')[0];
+            start = toDateInput(new Date(now.getFullYear(), now.getMonth(), 1));
+            end = toDateInput(now);
         } else if (type === 'last_month') {
-            start = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
-            end = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+            start = toDateInput(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+            end = toDateInput(new Date(now.getFullYear(), now.getMonth(), 0));
         }
 
         setStartDate(start);
@@ -79,14 +82,16 @@ export default function ReportIncomeExpense({ filters, summary, monthlyTrend }: 
         const totalInc = summary.total_income > 0 ? summary.total_income : 1;
 
         const rows = [
-            ['Total Rent Revenue (Gross Inflow)', summary.total_income.toFixed(2), '100.0%'],
+            ['Rent Collected', summary.rent_collected.toFixed(2), ((summary.rent_collected / totalInc) * 100).toFixed(1) + '%'],
+            ['Advance Used on Rent Bills', summary.advance_used.toFixed(2), ((summary.advance_used / totalInc) * 100).toFixed(1) + '%'],
+            ['Total Rent Income', summary.total_income.toFixed(2), '100.0%'],
             ['Staff Salaries', summary.salary.toFixed(2), ((summary.salary / totalInc) * 100).toFixed(1) + '%'],
             ['Utilities & Generator Fuel', summary.utility.toFixed(2), ((summary.utility / totalInc) * 100).toFixed(1) + '%'],
             ['Repairs & Unit Maintenance', summary.maintenance.toFixed(2), ((summary.maintenance / totalInc) * 100).toFixed(1) + '%'],
             ['Taxes & Regulatory Fees', summary.tax.toFixed(2), ((summary.tax / totalInc) * 100).toFixed(1) + '%'],
             ['Other Operational Overheads', summary.others.toFixed(2), ((summary.others / totalInc) * 100).toFixed(1) + '%'],
             ['Total Operating Expenses', summary.total_expenses.toFixed(2), ((summary.total_expenses / totalInc) * 100).toFixed(1) + '%'],
-            ['Net Operating Cash Flow (Profit/Loss)', summary.net_income.toFixed(2), ((summary.net_income / totalInc) * 100).toFixed(1) + '%'],
+            ['Net Operating Income (Profit/Loss)', summary.net_income.toFixed(2), ((summary.net_income / totalInc) * 100).toFixed(1) + '%'],
         ];
 
         const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
@@ -152,7 +157,7 @@ export default function ReportIncomeExpense({ filters, summary, monthlyTrend }: 
 
             {/* Metrics Row */}
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <AdminSmallBox variant="success" value={`৳ ${summary.total_income.toLocaleString()}`} label="Gross Rent Inflows" icon={TrendingUp} />
+                <AdminSmallBox variant="success" value={`৳ ${summary.total_income.toLocaleString()}`} label="Rent Income" icon={TrendingUp} />
                 <AdminSmallBox
                     variant="danger"
                     value={`৳ ${summary.total_expenses.toLocaleString()}`}
@@ -162,7 +167,7 @@ export default function ReportIncomeExpense({ filters, summary, monthlyTrend }: 
                 <AdminSmallBox
                     variant={summary.net_income >= 0 ? 'info' : 'danger'}
                     value={`৳ ${summary.net_income.toLocaleString()}`}
-                    label="Net Operating Cash Flow"
+                    label="Net Operating Income"
                     icon={Coins}
                 />
                 <AdminSmallBox variant="primary" value={`${expenseRatio}%`} label="Expense-to-Income Ratio" icon={BarChart3} />
@@ -253,7 +258,11 @@ export default function ReportIncomeExpense({ filters, summary, monthlyTrend }: 
                                 </tr>
                                 <tr>
                                     <td className="px-8 py-2 text-slate-600 dark:text-slate-300">Residential Apartment Rents Collected</td>
-                                    <td className="px-4 py-2 text-right font-medium">৳ {summary.total_income.toLocaleString()}</td>
+                                    <td className="px-4 py-2 text-right font-medium">৳ {summary.rent_collected.toLocaleString()}</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-8 py-2 text-slate-600 dark:text-slate-300">Advance Used on Rent Bills</td>
+                                    <td className="px-4 py-2 text-right font-medium">৳ {summary.advance_used.toLocaleString()}</td>
                                 </tr>
 
                                 {/* Expense Header */}
@@ -289,7 +298,7 @@ export default function ReportIncomeExpense({ filters, summary, monthlyTrend }: 
                             <tfoot className="border-t-2 border-slate-300 bg-slate-100 text-sm font-bold dark:border-slate-700 dark:bg-slate-900">
                                 <tr>
                                     <td className="px-4 py-3 tracking-wider text-slate-900 uppercase dark:text-white">
-                                        NET OPERATING CASH FLOW (A - B):
+                                        NET OPERATING INCOME (A - B):
                                     </td>
                                     <td
                                         className={`px-4 py-3 text-right font-black ${summary.net_income >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}

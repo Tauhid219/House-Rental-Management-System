@@ -1,4 +1,5 @@
 import AdminCard from '@/components/admin/admin-card';
+import VoidRecordDialog from '@/components/admin/void-record-dialog';
 import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
@@ -35,6 +36,9 @@ interface PaymentItem {
     received_by?: {
         name: string;
     };
+    voided_at: string | null;
+    voided_by?: { name: string } | null;
+    void_reason: string | null;
 }
 
 interface PaginationLink {
@@ -245,10 +249,22 @@ export default function PaymentsIndex({ payments, filters, stats }: PaymentsInde
                                         <td className="px-5 py-3.5 font-mono text-[11px] text-slate-600 dark:text-slate-300">
                                             {payment.transaction_id || '-'}
                                         </td>
-                                        <td className="px-5 py-3.5 text-right text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                                            ৳{Number(payment.amount_paid).toLocaleString()}
+                                        <td
+                                            className={`px-5 py-3.5 text-right text-sm font-bold ${
+                                                payment.voided_at ? 'text-slate-400' : 'text-emerald-600 dark:text-emerald-400'
+                                            }`}
+                                        >
+                                            <span className={payment.voided_at ? 'line-through' : ''}>
+                                                ৳{Number(payment.amount_paid).toLocaleString()}
+                                            </span>
+                                            {payment.voided_at && (
+                                                <div className="text-[11px] font-medium text-rose-700 dark:text-rose-300">
+                                                    Void: {payment.void_reason}
+                                                    {payment.voided_by && ` (${payment.voided_by.name})`}
+                                                </div>
+                                            )}
                                         </td>
-                                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                        <td className="space-x-2 px-5 py-3.5 text-right whitespace-nowrap">
                                             <Link
                                                 href={`/admin/payments/${payment.id}/receipt`}
                                                 title="Print Official Money Receipt"
@@ -257,6 +273,15 @@ export default function PaymentsIndex({ payments, filters, stats }: PaymentsInde
                                                 <Printer size={13} className="text-emerald-600 dark:text-emerald-400" />
                                                 <span>Receipt</span>
                                             </Link>
+                                            {!payment.voided_at && (
+                                                <Can permission="void payments">
+                                                    <VoidRecordDialog
+                                                        recordNo={payment.payment_no}
+                                                        consequence="The invoice becomes due again for this amount."
+                                                        url={`/admin/payments/${payment.id}/void`}
+                                                    />
+                                                </Can>
+                                            )}
                                         </td>
                                     </tr>
                                 ))

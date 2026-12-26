@@ -22,8 +22,14 @@ class StoreLeaseRequest extends FormRequest
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'agreed_monthly_rent' => ['required', 'numeric', 'min:0'],
-            'security_deposit' => ['required', 'numeric', 'min:0'],
             'advance_paid' => ['nullable', 'numeric', 'min:0'],
+            // Used to pre-fill monthly invoices; omitted values keep the column defaults
+            'default_water_bill' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'default_service_charge' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'default_internet_bill' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'default_guard_bill' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'default_gas_type' => ['sometimes', 'required', 'in:prepaid,billed'],
+            'default_electricity_type' => ['sometimes', 'required', 'in:prepaid,billed'],
             'status' => ['required', 'in:active,closed'],
         ];
     }

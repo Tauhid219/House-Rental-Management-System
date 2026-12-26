@@ -3,7 +3,7 @@ import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
-import { FileText, Home as HomeIcon, PlusCircle, XCircle } from 'lucide-react';
+import { Eye, FileText, Home as HomeIcon, PlusCircle, XCircle } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface LeaseItem {
@@ -11,7 +11,6 @@ interface LeaseItem {
     start_date: string;
     end_date?: string;
     agreed_monthly_rent: number | string;
-    security_deposit: number | string;
     advance_paid: number | string;
     status: 'active' | 'closed';
     tenant?: {
@@ -214,7 +213,7 @@ export default function LeasesIndex({ leases, filters, stats }: LeasesIndexProps
                                                 ৳{Number(lease.agreed_monthly_rent).toLocaleString()} / month
                                             </div>
                                             <span className="text-[11px] text-slate-400">
-                                                Deposit: ৳{Number(lease.security_deposit).toLocaleString()}
+                                                Advance received: ৳{Number(lease.advance_paid).toLocaleString()}
                                             </span>
                                         </td>
                                         <td className="px-5 py-3.5 text-center">
@@ -228,7 +227,15 @@ export default function LeasesIndex({ leases, filters, stats }: LeasesIndexProps
                                                 {lease.status}
                                             </span>
                                         </td>
-                                        <td className="px-5 py-3.5 text-right">
+                                        <td className="space-x-2 px-5 py-3.5 text-right whitespace-nowrap">
+                                            <Link
+                                                href={`/admin/leases/${lease.id}`}
+                                                className="inline-flex items-center gap-1 rounded bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                                                title="Lease details and advance settlement"
+                                            >
+                                                <Eye size={13} />
+                                                <span>View</span>
+                                            </Link>
                                             {lease.status === 'active' ? (
                                                 <Can permission="edit leases">
                                                     <button

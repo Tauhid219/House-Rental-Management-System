@@ -35,7 +35,7 @@ function createPortalRecords(): array
     $tenant = Tenant::create(['name' => 'Resident One', 'nid_passport' => '123', 'phone' => '01700000000', 'status' => 'active']);
     $lease = Lease::create([
         'tenant_id' => $tenant->id, 'flat_id' => $flat->id, 'start_date' => '2026-01-01',
-        'agreed_monthly_rent' => 16000, 'security_deposit' => 0, 'status' => 'active',
+        'agreed_monthly_rent' => 16000, 'status' => 'active',
     ]);
     $invoice = RentInvoice::create([
         'invoice_no' => 'INV-202609-0001', 'lease_id' => $lease->id, 'tenant_id' => $tenant->id,
@@ -93,6 +93,10 @@ test('a portal action is refused without its permission and allowed with it', fu
     ['GET', '/admin/payments', 'view payments'],
     ['GET', '/admin/payments/{payment}/receipt', 'view payments'],
     ['POST', '/admin/payments', 'create payments'],
+    ['POST', '/admin/payments/{payment}/void', 'void payments'],
+    ['GET', '/admin/leases/{lease}', 'view leases'],
+    ['POST', '/admin/leases/{lease}/advance-refunds', 'refund advances'],
+    ['PUT', '/admin/invoices/{invoice}/advance-adjustment', 'edit invoices'],
     ['GET', '/admin/maintenances', 'view maintenances'],
     ['POST', '/admin/maintenances', 'create maintenances'],
     ['PUT', '/admin/maintenances/{maintenance}', 'edit maintenances'],

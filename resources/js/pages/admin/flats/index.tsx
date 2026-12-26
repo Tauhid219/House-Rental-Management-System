@@ -297,14 +297,16 @@ export default function FlatsIndex({ flats, filters, stats, floors }: FlatsIndex
                                         </td>
                                         <td className="px-5 py-3.5 text-right">
                                             <div className="flex items-center justify-end gap-1.5">
-                                                <Link
-                                                    href={`/flats/${flat.id}`}
-                                                    target="_blank"
-                                                    title="View on public site"
-                                                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
-                                                >
-                                                    <ExternalLink size={15} />
-                                                </Link>
+                                                {flat.status === 'vacant' && (
+                                                    <Link
+                                                        href={`/flats/${flat.id}`}
+                                                        target="_blank"
+                                                        title="View on public site"
+                                                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
+                                                    >
+                                                        <ExternalLink size={15} />
+                                                    </Link>
+                                                )}
                                                 <Can permission="edit flats">
                                                     <Link
                                                         href={`/admin/flats/${flat.id}/edit`}

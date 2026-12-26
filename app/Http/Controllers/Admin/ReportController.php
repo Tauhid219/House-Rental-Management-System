@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdvanceAdjustment;
 use App\Models\Expense;
 use App\Models\Maintenance;
 use App\Models\Payment;
@@ -21,8 +22,8 @@ class ReportController extends Controller
         $endOfMonth = now()->endOfMonth()->toDateString();
 
         // Income Metrics
-        $monthIncome = (float) Payment::whereBetween('payment_date', [$startOfMonth, $endOfMonth])->sum('amount_paid');
-        $totalIncome = (float) Payment::sum('amount_paid');
+        $monthIncome = array_sum($this->income($startOfMonth, $endOfMonth));
+        $totalIncome = (float) Payment::notVoided()->sum('amount_paid') + (float) AdvanceAdjustment::sum('amount');
 
         // Dues Metrics
         $totalDue = (float) RentInvoice::whereIn('status', ['unpaid', 'partially_paid'])
@@ -61,7 +62,7 @@ class ReportController extends Controller
         $endDate = $request->input('end_date', now()->toDateString());
         $method = $request->input('payment_method', 'all');
 
-        $query = Payment::query()
+        $query = Payment::notVoided()
             ->with(['invoice.tenant', 'lease.flat', 'receivedBy'])
             ->whereBetween('payment_date', [$startDate, $endDate]);
 
@@ -135,13 +136,26 @@ class ReportController extends Controller
         ]);
     }
 
+    /**
+     * An advance may still be refunded, so it is income only on the day it is used on a bill.
+     *
+     * @return array{rent_collected: float, advance_used: float}
+     */
+    private function income(string $from, string $to): array
+    {
+        return [
+            'rent_collected' => (float) Payment::notVoided()->whereBetween('payment_date', [$from, $to])->sum('amount_paid'),
+            'advance_used' => (float) AdvanceAdjustment::whereBetween('adjusted_on', [$from, $to])->sum('amount'),
+        ];
+    }
+
     public function incomeExpense(Request $request): Response
     {
         $startDate = $request->input('start_date', now()->startOfYear()->toDateString());
         $endDate = $request->input('end_date', now()->toDateString());
 
-        // Total Rent Income
-        $totalIncome = (float) Payment::whereBetween('payment_date', [$startDate, $endDate])->sum('amount_paid');
+        $income = $this->income($startDate, $endDate);
+        $totalIncome = array_sum($income);
 
         // Expenses breakdown
         $expenseQuery = Expense::whereBetween('expense_date', [$startDate, $endDate]);
@@ -169,7 +183,7 @@ class ReportController extends Controller
             $mStart = $month->copy()->startOfMonth()->toDateString();
             $mEnd = $month->copy()->endOfMonth()->toDateString();
 
-            $mIncome = (float) Payment::whereBetween('payment_date', [$mStart, $mEnd])->sum('amount_paid');
+            $mIncome = array_sum($this->income($mStart, $mEnd));
             $mExpense = (float) Expense::whereBetween('expense_date', [$mStart, $mEnd])->sum('amount')
                 + (float) Maintenance::whereBetween('reported_date', [$mStart, $mEnd])->sum('cost');
 
@@ -187,6 +201,8 @@ class ReportController extends Controller
                 'end_date' => $endDate,
             ],
             'summary' => [
+                'rent_collected' => $income['rent_collected'],
+                'advance_used' => $income['advance_used'],
                 'total_income' => $totalIncome,
                 'total_expenses' => $totalExpenses,
                 'net_income' => $netOperatingIncome,

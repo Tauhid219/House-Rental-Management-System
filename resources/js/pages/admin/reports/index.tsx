@@ -40,7 +40,7 @@ export default function ReportIndex({ stats }: Props) {
                 </div>
 
                 <div className="text-left sm:text-right">
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">Net Cash Flow ({stats.current_month})</span>
+                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">Net Income ({stats.current_month})</span>
                     <span className={`text-2xl font-black ${stats.month_net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                         ৳ {stats.month_net.toLocaleString()}
                     </span>
@@ -52,10 +52,10 @@ export default function ReportIndex({ stats }: Props) {
                 <AdminSmallBox
                     variant="success"
                     value={`৳ ${stats.month_income.toLocaleString()}`}
-                    label={`Rent Inflows (${stats.current_month})`}
+                    label={`Rent Income (${stats.current_month})`}
                     icon={CreditCard}
-                    link="/admin/reports/collection"
-                    linkText="View Collection Ledger"
+                    link="/admin/reports/income-expense"
+                    linkText="View Income Statement"
                 />
                 <AdminSmallBox
                     variant="danger"
@@ -169,7 +169,7 @@ export default function ReportIndex({ stats }: Props) {
 
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                         <span className="mb-1 block text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-                            Cumulative Net Cash Retained
+                            Cumulative Net Income
                         </span>
                         <span
                             className={`text-2xl font-black ${stats.total_net >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-rose-600 dark:text-rose-400'}`}

@@ -39,7 +39,7 @@ function closedLeaseWithPayment(Flat $flat, Tenant $tenant): Payment
 {
     $lease = Lease::create([
         'tenant_id' => $tenant->id, 'flat_id' => $flat->id, 'start_date' => '2025-01-01',
-        'end_date' => '2025-12-31', 'agreed_monthly_rent' => 18000, 'security_deposit' => 0, 'status' => 'closed',
+        'end_date' => '2025-12-31', 'agreed_monthly_rent' => 18000, 'status' => 'closed',
     ]);
     $invoice = RentInvoice::create([
         'invoice_no' => 'INV-202512-0001', 'lease_id' => $lease->id, 'tenant_id' => $tenant->id,

@@ -1,6 +1,7 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
 import AdminLayout from '@/layouts/admin-layout';
+import { toDateInput } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Building2, Coins, CreditCard, DollarSign, Download, Printer } from 'lucide-react';
 import React, { useState } from 'react';
@@ -71,14 +72,14 @@ export default function ReportCollection({ payments, filters, summary }: Props) 
         let end = '';
 
         if (type === 'this_month') {
-            start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-            end = now.toISOString().split('T')[0];
+            start = toDateInput(new Date(now.getFullYear(), now.getMonth(), 1));
+            end = toDateInput(now);
         } else if (type === 'last_month') {
-            start = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
-            end = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+            start = toDateInput(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+            end = toDateInput(new Date(now.getFullYear(), now.getMonth(), 0));
         } else if (type === 'this_year') {
-            start = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
-            end = now.toISOString().split('T')[0];
+            start = toDateInput(new Date(now.getFullYear(), 0, 1));
+            end = toDateInput(now);
         }
 
         setStartDate(start);

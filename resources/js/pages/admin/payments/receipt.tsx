@@ -42,6 +42,8 @@ interface Payment {
     invoice: RentInvoice | null;
     lease: Lease | null;
     received_by: { id: number; name: string } | null;
+    voided_at: string | null;
+    void_reason: string | null;
 }
 
 interface Props {
@@ -80,6 +82,12 @@ export default function PaymentReceipt({ payment }: Props) {
                     <h3 className="mt-1 text-sm font-extrabold text-emerald-700">RENT MONEY RECEIPT</h3>
                 </div>
             </div>
+
+            {payment.voided_at && (
+                <p className="mt-3 rounded border-2 border-rose-600 px-3 py-2 text-center text-sm font-extrabold text-rose-700">
+                    VOID: this receipt is not valid ({payment.void_reason})
+                </p>
+            )}
 
             {/* Receipt Meta Details */}
             <div className="grid grid-cols-2 gap-3 border-b border-slate-100 py-3 text-xs sm:grid-cols-4 print:grid-cols-4 print:py-2.5">

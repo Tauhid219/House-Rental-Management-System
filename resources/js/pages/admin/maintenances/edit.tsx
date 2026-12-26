@@ -1,5 +1,6 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
+import { toDateInput } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Save, Wrench } from 'lucide-react';
 import React from 'react';
@@ -96,7 +97,7 @@ export default function MaintenanceEdit({ maintenance, flats }: Props) {
                                         const newStatus = e.target.value as Maintenance['status'];
                                         setData('status', newStatus);
                                         if (newStatus === 'completed' && !data.completed_date) {
-                                            setData('completed_date', new Date().toISOString().split('T')[0]);
+                                            setData('completed_date', toDateInput());
                                         }
                                     }}
                                     className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"

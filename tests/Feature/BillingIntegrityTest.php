@@ -38,7 +38,6 @@ function makeLease(Flat $flat, ?Tenant $tenant = null, string $status = 'active'
         'flat_id' => $flat->id,
         'start_date' => '2026-01-01',
         'agreed_monthly_rent' => 20000,
-        'security_deposit' => 40000,
         'status' => $status,
     ]);
 }
@@ -167,7 +166,6 @@ function leasePayload(Flat $flat, Tenant $tenant, string $status = 'active'): ar
         'flat_id' => $flat->id,
         'start_date' => '2026-09-01',
         'agreed_monthly_rent' => 20000,
-        'security_deposit' => 40000,
         'status' => $status,
     ];
 }

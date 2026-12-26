@@ -1,6 +1,7 @@
 import AdminCard from '@/components/admin/admin-card';
 import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
+import { toDateInput } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
 import { AlertCircle, ArrowLeft, FileText, Save } from 'lucide-react';
@@ -32,15 +33,32 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Create Lease Agreement', href: '/admin/leases/create' },
 ];
 
+const MONTHLY_CHARGES = [
+    { name: 'default_water_bill', label: 'Water bill (পানি)' },
+    { name: 'default_service_charge', label: 'Service charge (সার্ভিস চার্জ)' },
+    { name: 'default_internet_bill', label: 'Internet bill (ইন্টারনেট)' },
+    { name: 'default_guard_bill', label: 'Guard bill (গার্ড)' },
+] as const;
+
+const METER_TYPES = [
+    { name: 'default_gas_type', label: 'Gas (গ্যাস)' },
+    { name: 'default_electricity_type', label: 'Electricity (বিদ্যুৎ)' },
+] as const;
+
 export default function LeaseCreate({ vacantFlats, tenants }: CreateLeaseProps) {
     const { data, setData, post, processing, errors } = useForm({
         tenant_id: tenants.length > 0 ? tenants[0].id : '',
         flat_id: vacantFlats.length > 0 ? vacantFlats[0].id : '',
-        start_date: new Date().toISOString().split('T')[0],
+        start_date: toDateInput(),
         end_date: '',
         agreed_monthly_rent: vacantFlats.length > 0 ? vacantFlats[0].rent_cost : 30000,
-        security_deposit: vacantFlats.length > 0 ? Number(vacantFlats[0].rent_cost) * 2 : 60000,
         advance_paid: 0,
+        default_water_bill: 0,
+        default_service_charge: 3500,
+        default_internet_bill: 0,
+        default_guard_bill: 0,
+        default_gas_type: 'prepaid',
+        default_electricity_type: 'prepaid',
         status: 'active',
     });
 
@@ -52,7 +70,6 @@ export default function LeaseCreate({ vacantFlats, tenants }: CreateLeaseProps) 
                 ...prev,
                 flat_id: flatId,
                 agreed_monthly_rent: rent,
-                security_deposit: rent * 2,
             };
         });
     };
@@ -186,7 +203,7 @@ export default function LeaseCreate({ vacantFlats, tenants }: CreateLeaseProps) 
                                 </div>
 
                                 {/* Row 3: Financial Agreements */}
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                                             Agreed Monthly Rent (৳ BDT) *
@@ -205,23 +222,7 @@ export default function LeaseCreate({ vacantFlats, tenants }: CreateLeaseProps) 
 
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                            Security Deposit (৳ BDT) *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            step="500"
-                                            value={data.security_deposit}
-                                            onChange={(e) => setData('security_deposit', Number(e.target.value))}
-                                            className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                            required
-                                        />
-                                        {errors.security_deposit && <p className="mt-1 text-[11px] text-rose-600">{errors.security_deposit}</p>}
-                                    </div>
-
-                                    <div>
-                                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                            Advance Rent Paid (৳ BDT)
+                                            Advance / Security Deposit Received (৳ BDT)
                                         </label>
                                         <input
                                             type="number"
@@ -229,10 +230,60 @@ export default function LeaseCreate({ vacantFlats, tenants }: CreateLeaseProps) 
                                             step="500"
                                             value={data.advance_paid}
                                             onChange={(e) => setData('advance_paid', Number(e.target.value))}
+                                            aria-describedby="advance_paid_hint"
                                             className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                                         />
+                                        <p id="advance_paid_hint" className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                            Leave at 0 if you will issue an advance receipt; the receipt adds its amount.
+                                        </p>
+                                        {errors.advance_paid && <p className="mt-1 text-[11px] text-rose-600">{errors.advance_paid}</p>}
                                     </div>
                                 </div>
+
+                                {/* Row 4: Charges copied onto each monthly invoice */}
+                                <fieldset>
+                                    <legend className="text-xs font-semibold text-slate-700 dark:text-slate-300">Monthly charges</legend>
+                                    <p className="mt-0.5 mb-3 text-[11px] text-slate-500 dark:text-slate-400">
+                                        Added to every monthly invoice for this lease.
+                                    </p>
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                        {MONTHLY_CHARGES.map(({ name, label }) => (
+                                            <div key={name}>
+                                                <label htmlFor={name} className="mb-1 block text-xs text-slate-700 dark:text-slate-300">
+                                                    {label} ৳
+                                                </label>
+                                                <input
+                                                    id={name}
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    value={data[name]}
+                                                    onChange={(e) => setData(name, Number(e.target.value))}
+                                                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                                    required
+                                                />
+                                                {errors[name] && <p className="mt-1 text-[11px] text-rose-600">{errors[name]}</p>}
+                                            </div>
+                                        ))}
+                                        {METER_TYPES.map(({ name, label }) => (
+                                            <div key={name}>
+                                                <label htmlFor={name} className="mb-1 block text-xs text-slate-700 dark:text-slate-300">
+                                                    {label}
+                                                </label>
+                                                <select
+                                                    id={name}
+                                                    value={data[name]}
+                                                    onChange={(e) => setData(name, e.target.value)}
+                                                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                                >
+                                                    <option value="prepaid">Prepaid by tenant</option>
+                                                    <option value="billed">Billed monthly</option>
+                                                </select>
+                                                {errors[name] && <p className="mt-1 text-[11px] text-rose-600">{errors[name]}</p>}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </fieldset>
 
                                 <div className="rounded border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
                                     <strong>Automation Notice:</strong> Executing this lease contract will automatically change the flat's status from{' '}

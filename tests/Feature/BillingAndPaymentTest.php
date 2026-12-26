@@ -54,7 +54,6 @@ class BillingAndPaymentTest extends TestCase
             'flat_id' => $this->flat->id,
             'start_date' => '2026-01-01',
             'agreed_monthly_rent' => 35000,
-            'security_deposit' => 70000,
             'status' => 'active',
         ]);
     }

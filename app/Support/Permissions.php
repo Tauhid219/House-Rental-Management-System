@@ -15,8 +15,8 @@ class Permissions
         'Flats & Properties' => ['view flats', 'create flats', 'edit flats', 'delete flats'],
         'Tenants Directory' => ['view tenants', 'create tenants', 'edit tenants', 'delete tenants'],
         'Lease Agreements' => ['view leases', 'create leases', 'edit leases', 'delete leases'],
-        'Rent & Advance Invoices' => ['view invoices', 'create invoices', 'edit invoices', 'delete invoices'],
-        'Payments & Receipts' => ['view payments', 'create payments'],
+        'Rent & Advance Invoices' => ['view invoices', 'create invoices', 'edit invoices', 'delete invoices', 'refund advances'],
+        'Payments & Receipts' => ['view payments', 'create payments', 'void payments'],
         'Property Maintenance' => ['view maintenances', 'create maintenances', 'edit maintenances', 'delete maintenances'],
         'Building Expenses' => ['view expenses', 'create expenses', 'edit expenses', 'delete expenses'],
         'Financial Reports' => ['view reports'],
@@ -36,9 +36,9 @@ class Permissions
     {
         return match ($role) {
             'admin' => self::all(),
-            // Day-to-day operations, but no deletions and no access control.
+            // Day-to-day operations, but no deletions, refunds, voiding or access control.
             'manager' => array_values(array_filter(
-                array_diff(self::all(), self::GROUPS[self::ACCESS_CONTROL_GROUP]),
+                array_diff(self::all(), self::GROUPS[self::ACCESS_CONTROL_GROUP], ['refund advances', 'void payments']),
                 fn (string $permission) => ! str_starts_with($permission, 'delete '),
             )),
             'tenant' => ['view flats', 'view invoices', 'view payments'],

@@ -1,3 +1,4 @@
+import { toDateInput } from '@/lib/utils';
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { CheckCircle, Send, X } from 'lucide-react';
@@ -183,7 +184,7 @@ export default function TourBookingModal({ isOpen, onClose, flat }: Props) {
                                                     <div className="relative">
                                                         <input
                                                             type="date"
-                                                            min={new Date().toISOString().split('T')[0]}
+                                                            min={toDateInput()}
                                                             value={data.visit_date}
                                                             onChange={(e) => setData('visit_date', e.target.value)}
                                                             className="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition-all focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none"

@@ -111,6 +111,9 @@ class FrontendController extends Controller
      */
     public function showFlat(Flat $flat): Response
     {
+        // Like the catalogue: whether another unit is occupied is private
+        abort_unless($flat->status === 'vacant', 404);
+
         $relatedFlats = Flat::vacant()
             ->where('id', '!=', $flat->id)
             ->where('bedrooms', $flat->bedrooms)

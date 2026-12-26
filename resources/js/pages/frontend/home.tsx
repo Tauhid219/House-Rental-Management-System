@@ -1,3 +1,4 @@
+import { toDateInput } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -721,7 +722,7 @@ export default function Home({ flats, stats }: Props) {
                                                 <label className="mb-1 block text-xs font-medium text-slate-300">Preferred Visit Date</label>
                                                 <input
                                                     type="date"
-                                                    min={new Date().toISOString().split('T')[0]}
+                                                    min={toDateInput()}
                                                     value={data.visit_date}
                                                     onChange={(e) => setData('visit_date', e.target.value)}
                                                     className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none"

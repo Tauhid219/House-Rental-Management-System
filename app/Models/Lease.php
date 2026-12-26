@@ -23,20 +23,21 @@ class Lease extends Model
         'default_electricity_type',
         'default_internet_bill',
         'default_guard_bill',
-        'security_deposit',
         'advance_paid',
         'status',
     ];
 
+    /** Unused: the deposit and the advance are the same money, kept in advance_paid. */
+    protected $hidden = ['security_deposit'];
+
     protected $casts = [
-        'start_date' => 'date',
-        'end_date' => 'date',
+        'start_date' => 'date:Y-m-d',
+        'end_date' => 'date:Y-m-d',
         'agreed_monthly_rent' => 'decimal:2',
         'default_water_bill' => 'decimal:2',
         'default_service_charge' => 'decimal:2',
         'default_internet_bill' => 'decimal:2',
         'default_guard_bill' => 'decimal:2',
-        'security_deposit' => 'decimal:2',
         'advance_paid' => 'decimal:2',
     ];
 
@@ -58,6 +59,37 @@ class Lease extends Model
     public function advanceInvoices(): HasMany
     {
         return $this->hasMany(AdvanceInvoice::class);
+    }
+
+    public function advanceRefunds(): HasMany
+    {
+        return $this->hasMany(AdvanceRefund::class);
+    }
+
+    /**
+     * Advance received, less what has been adjusted against invoices and refunded. Derived
+     * from those records each time, so it cannot drift from them. Lock the lease row before
+     * acting on the result.
+     *
+     * @return array{received: float, adjusted: float, refunded: float, balance: float}
+     */
+    public function advanceSummary(): array
+    {
+        $received = (float) $this->advance_paid;
+        $adjusted = (float) $this->invoices()->sum('advance_adjustment');
+        $refunded = (float) $this->advanceRefunds()->notVoided()->sum('amount');
+
+        return [
+            'received' => $received,
+            'adjusted' => $adjusted,
+            'refunded' => $refunded,
+            'balance' => round($received - $adjusted - $refunded, 2),
+        ];
+    }
+
+    public function advanceBalance(): float
+    {
+        return $this->advanceSummary()['balance'];
     }
 
     public function payments(): HasMany

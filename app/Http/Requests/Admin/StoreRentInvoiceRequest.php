@@ -15,7 +15,7 @@ class StoreRentInvoiceRequest extends FormRequest
     {
         return [
             'lease_id' => ['required', 'exists:leases,id'],
-            'billing_month' => ['required', 'string', 'regex:/^\d{4}-\d{2}$/'],
+            'billing_month' => ['required', 'string', 'date_format:Y-m'],
             'rent_amount' => ['required', 'numeric', 'min:0'],
             'water_bill' => ['nullable', 'numeric', 'min:0'],
             'service_charge' => ['nullable', 'numeric', 'min:0'],
@@ -29,7 +29,7 @@ class StoreRentInvoiceRequest extends FormRequest
             'other_charges' => ['nullable', 'numeric', 'min:0'],
             'other_charges_description' => ['nullable', 'string', 'max:255'],
             'discount' => ['nullable', 'numeric', 'min:0'],
-            'advance_adjustment' => ['nullable', 'numeric', 'min:0'],
+            'advance_adjustment' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
             'due_date' => ['nullable', 'date'],
         ];
     }

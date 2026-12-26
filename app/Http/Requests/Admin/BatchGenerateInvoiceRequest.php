@@ -14,7 +14,7 @@ class BatchGenerateInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'billing_month' => ['required', 'string', 'regex:/^\d{4}-\d{2}$/'],
+            'billing_month' => ['required', 'string', 'date_format:Y-m'],
             'due_date' => ['required', 'date'],
             'use_lease_defaults' => ['nullable', 'boolean'],
             'service_charge' => ['nullable', 'numeric', 'min:0'],

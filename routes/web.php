@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdvanceInvoiceController;
+use App\Http\Controllers\Admin\AdvanceRefundController;
 use App\Http\Controllers\Admin\ContactInquiryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExpenseController;
@@ -41,15 +42,15 @@ Route::middleware(['auth', 'staff'])->group(function () {
 
     Route::prefix('admin')->name('admin.')->group(function () {
         // Flats Management CRUD
-        Route::resource('flats', FlatController::class)
-            ->middlewareFor(['index', 'show'], 'permission:view flats')
+        Route::resource('flats', FlatController::class)->except('show')
+            ->middlewareFor('index', 'permission:view flats')
             ->middlewareFor(['create', 'store'], 'permission:create flats')
             ->middlewareFor(['edit', 'update'], 'permission:edit flats')
             ->middlewareFor('destroy', 'permission:delete flats');
 
         // Tenants Management CRUD
-        Route::resource('tenants', TenantController::class)
-            ->middlewareFor(['index', 'show'], 'permission:view tenants')
+        Route::resource('tenants', TenantController::class)->except('show')
+            ->middlewareFor('index', 'permission:view tenants')
             ->middlewareFor(['create', 'store'], 'permission:create tenants')
             ->middlewareFor(['edit', 'update'], 'permission:edit tenants')
             ->middlewareFor('destroy', 'permission:delete tenants');
@@ -58,6 +59,9 @@ Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('leases', [LeaseController::class, 'index'])->name('leases.index')->middleware('permission:view leases');
         Route::get('leases/create', [LeaseController::class, 'create'])->name('leases.create')->middleware('permission:create leases');
         Route::post('leases', [LeaseController::class, 'store'])->name('leases.store')->middleware('permission:create leases');
+        Route::get('leases/{lease}', [LeaseController::class, 'show'])->name('leases.show')->middleware('permission:view leases');
+        Route::post('leases/{lease}/advance-refunds', [AdvanceRefundController::class, 'store'])->name('advance-refunds.store')->middleware('permission:refund advances');
+        Route::post('advance-refunds/{advanceRefund}/void', [AdvanceRefundController::class, 'void'])->name('advance-refunds.void')->middleware('permission:refund advances');
         Route::post('leases/{lease}/terminate', [LeaseController::class, 'terminate'])->name('leases.terminate')->middleware('permission:edit leases');
 
         // Rent Invoices & Billing
@@ -66,24 +70,25 @@ Route::middleware(['auth', 'staff'])->group(function () {
         Route::post('invoices', [RentInvoiceController::class, 'store'])->name('invoices.store')->middleware('permission:create invoices');
         Route::post('invoices/batch', [RentInvoiceController::class, 'generateBatch'])->name('invoices.batch')->middleware('permission:create invoices');
         Route::get('invoices/{invoice}', [RentInvoiceController::class, 'show'])->name('invoices.show')->middleware('permission:view invoices');
+        Route::put('invoices/{invoice}/advance-adjustment', [RentInvoiceController::class, 'adjustAdvance'])->name('invoices.advance-adjustment')->middleware('permission:edit invoices');
         Route::delete('invoices/{invoice}', [RentInvoiceController::class, 'destroy'])->name('invoices.destroy')->middleware('permission:delete invoices');
 
         // Advance Rent Invoices (Client Meter Verification Acknowledgement)
-        Route::resource('advance-invoices', AdvanceInvoiceController::class)
+        Route::resource('advance-invoices', AdvanceInvoiceController::class)->except(['edit', 'update'])
             ->middlewareFor(['index', 'show'], 'permission:view invoices')
             ->middlewareFor(['create', 'store'], 'permission:create invoices')
-            ->middlewareFor(['edit', 'update'], 'permission:edit invoices')
             ->middlewareFor('destroy', 'permission:delete invoices');
 
         // Payments Collection & Transactions
         Route::get('payments', [PaymentController::class, 'index'])->name('payments.index')->middleware('permission:view payments');
         Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create')->middleware('permission:create payments');
         Route::post('payments', [PaymentController::class, 'store'])->name('payments.store')->middleware('permission:create payments');
+        Route::post('payments/{payment}/void', [PaymentController::class, 'void'])->name('payments.void')->middleware('permission:void payments');
         Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt')->middleware('permission:view payments');
 
         // Flat Maintenance Management
-        Route::resource('maintenances', MaintenanceController::class)
-            ->middlewareFor(['index', 'show'], 'permission:view maintenances')
+        Route::resource('maintenances', MaintenanceController::class)->except('show')
+            ->middlewareFor('index', 'permission:view maintenances')
             ->middlewareFor(['create', 'store'], 'permission:create maintenances')
             ->middlewareFor(['edit', 'update'], 'permission:edit maintenances')
             ->middlewareFor('destroy', 'permission:delete maintenances');
@@ -92,8 +97,8 @@ Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('expenses/direct-invoice', [ExpenseController::class, 'directInvoice'])->name('expenses.direct-invoice')->middleware('permission:view expenses');
         Route::get('expenses/indirect-invoice', [ExpenseController::class, 'indirectInvoice'])->name('expenses.indirect-invoice')->middleware('permission:view expenses');
         Route::get('expenses/{expense}/voucher', [ExpenseController::class, 'voucher'])->name('expenses.voucher')->middleware('permission:view expenses');
-        Route::resource('expenses', ExpenseController::class)
-            ->middlewareFor(['index', 'show'], 'permission:view expenses')
+        Route::resource('expenses', ExpenseController::class)->except('show')
+            ->middlewareFor('index', 'permission:view expenses')
             ->middlewareFor(['create', 'store'], 'permission:create expenses')
             ->middlewareFor(['edit', 'update'], 'permission:edit expenses')
             ->middlewareFor('destroy', 'permission:delete expenses');
@@ -116,7 +121,7 @@ Route::middleware(['auth', 'staff'])->group(function () {
 
         // Role-Based Access Control (RBAC) Management (Admin Only)
         Route::middleware(['role:admin'])->group(function () {
-            Route::resource('roles', RoleController::class);
+            Route::resource('roles', RoleController::class)->except('show');
             Route::get('users', [UserManagementController::class, 'index'])->name('users.index');
             Route::post('users', [UserManagementController::class, 'store'])->name('users.store');
             Route::patch('users/{user}/role', [UserManagementController::class, 'updateRole'])->name('users.role');

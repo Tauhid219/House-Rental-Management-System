@@ -16,6 +16,7 @@ interface LeaseOption {
     default_internet_bill?: number | string;
     default_guard_bill?: number | string;
     start_date?: string;
+    advance_balance: number;
     tenant?: {
         id: number;
         name: string;
@@ -73,6 +74,7 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
             setData((prev) => ({
                 ...prev,
                 lease_id: leaseId,
+                advance_adjustment: 0,
                 rent_amount: Number(selected.agreed_monthly_rent),
                 water_bill: selected.default_water_bill !== undefined ? Number(selected.default_water_bill) : prev.water_bill,
                 service_charge: selected.default_service_charge !== undefined ? Number(selected.default_service_charge) : 3500,
@@ -107,6 +109,8 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
     };
 
     const selectedLease = activeLeases.find((l) => l.id === Number(data.lease_id));
+
+    const advanceBalance = Math.max(0, selectedLease?.advance_balance ?? 0);
 
     return (
         <AdminLayout title="Issue Single Rent Invoice • Skyline Heights" breadcrumbs={breadcrumbs}>
@@ -439,12 +443,17 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                                 type="number"
                                                 step="0.01"
                                                 min="0"
+                                                max={advanceBalance}
                                                 value={data.advance_adjustment}
                                                 onChange={(e) => setData('advance_adjustment', Number(e.target.value))}
                                                 placeholder="0.00"
                                                 className="w-full rounded border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs font-semibold text-rose-600 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-rose-400"
                                             />
                                         </div>
+                                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                            Advance left: ৳{advanceBalance.toLocaleString()}
+                                        </p>
+                                        {errors.advance_adjustment && <p className="mt-1 text-xs text-rose-500">{errors.advance_adjustment}</p>}
                                     </div>
 
                                     {/* 10. Discount Waiver */}
@@ -464,6 +473,7 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                                 className="w-full rounded border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs font-semibold text-emerald-600 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-emerald-400"
                                             />
                                         </div>
+                                        {errors.discount && <p className="mt-1 text-xs text-rose-500">{errors.discount}</p>}
                                     </div>
                                 </div>
                             </div>

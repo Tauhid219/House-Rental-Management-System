@@ -152,14 +152,21 @@ class AdvanceInvoiceController extends Controller
     {
         $no = $advanceInvoice->advance_no;
 
-        if ($advanceInvoice->lease_id) {
-            $lease = Lease::find($advanceInvoice->lease_id);
-            if ($lease && $lease->advance_paid >= $advanceInvoice->amount) {
+        $deleted = DB::transaction(function () use ($advanceInvoice) {
+            if ($advanceInvoice->lease_id) {
+                $lease = Lease::whereKey($advanceInvoice->lease_id)->lockForUpdate()->firstOrFail();
+                if ($lease->advanceBalance() < (float) $advanceInvoice->amount) {
+                    return false;
+                }
                 $lease->decrement('advance_paid', (float) $advanceInvoice->amount);
             }
-        }
 
-        $advanceInvoice->delete();
+            return $advanceInvoice->delete();
+        });
+
+        if (! $deleted) {
+            return back()->with('error', "Cannot delete Advance Invoice {$no} because its money has already been adjusted or refunded.");
+        }
 
         return redirect()->route('admin.advance-invoices.index')->with('success', "Advance Invoice {$no} deleted successfully.");
     }

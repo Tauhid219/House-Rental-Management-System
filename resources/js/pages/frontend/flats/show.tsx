@@ -1,3 +1,4 @@
+import { toDateInput } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Bath, Bed, CheckCircle2, Clock, Info, Layers, MapPin, Maximize2, Phone, Send, Sparkles } from 'lucide-react';
 import React, { useState } from 'react';
@@ -218,14 +219,10 @@ export default function FlatShow({ flat, relatedFlats }: Props) {
                                 <Info className="h-4 w-4 text-emerald-400" />
                                 <span>Rental Agreement & Lease Terms</span>
                             </div>
-                            <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
                                 <div>
-                                    <span className="block text-slate-500">Security Deposit (Refundable)</span>
+                                    <span className="block text-slate-500">Advance / Security Deposit (Refundable)</span>
                                     <strong className="text-sm text-slate-200">৳ {securityDeposit.toLocaleString()} (2 Months)</strong>
-                                </div>
-                                <div>
-                                    <span className="block text-slate-500">Advance Rent</span>
-                                    <strong className="text-sm text-slate-200">৳ {Number(flat.rent_cost).toLocaleString()} (1 Month)</strong>
                                 </div>
                                 <div>
                                     <span className="block text-slate-500">Minimum Lease Period</span>
@@ -305,7 +302,7 @@ export default function FlatShow({ flat, relatedFlats }: Props) {
                                         <label className="mb-1 block text-xs font-semibold text-slate-300">Preferred Tour Date</label>
                                         <input
                                             type="date"
-                                            min={new Date().toISOString().split('T')[0]}
+                                            min={toDateInput()}
                                             value={data.visit_date}
                                             onChange={(e) => setData('visit_date', e.target.value)}
                                             className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"

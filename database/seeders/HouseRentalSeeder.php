@@ -326,7 +326,6 @@ class HouseRentalSeeder extends Seeder
                 'start_date' => Carbon::now()->subMonths(3)->startOfMonth(),
                 'end_date' => Carbon::now()->addMonths(9)->endOfMonth(),
                 'agreed_monthly_rent' => 32000.00,
-                'security_deposit' => 64000.00,
                 'advance_paid' => 32000.00,
                 'status' => 'active',
             ]
@@ -341,7 +340,6 @@ class HouseRentalSeeder extends Seeder
                 'start_date' => Carbon::now()->subMonths(2)->startOfMonth(),
                 'end_date' => Carbon::now()->addMonths(10)->endOfMonth(),
                 'agreed_monthly_rent' => 35000.00,
-                'security_deposit' => 70000.00,
                 'advance_paid' => 35000.00,
                 'status' => 'active',
             ]
@@ -356,7 +354,6 @@ class HouseRentalSeeder extends Seeder
                 'start_date' => Carbon::now()->subMonth()->startOfMonth(),
                 'end_date' => Carbon::now()->addMonths(11)->endOfMonth(),
                 'agreed_monthly_rent' => 42000.00,
-                'security_deposit' => 84000.00,
                 'advance_paid' => 42000.00,
                 'status' => 'active',
             ]

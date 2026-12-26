@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 
 class RentInvoice extends Model
 {
@@ -51,10 +52,26 @@ class RentInvoice extends Model
         'advance_adjustment' => 'decimal:2',
         'total_payable' => 'decimal:2',
         'paid_amount' => 'decimal:2',
-        'due_date' => 'date',
+        'due_date' => 'date:Y-m-d',
     ];
 
     protected $appends = ['due_amount', 'total_in_words'];
+
+    protected static function booted(): void
+    {
+        // Every change to the advance used is dated, because that is the day it becomes income
+        static::saved(function (RentInvoice $invoice) {
+            $change = round((float) $invoice->advance_adjustment - (float) $invoice->getOriginal('advance_adjustment'), 2);
+
+            if ($change != 0) {
+                $invoice->advanceAdjustments()->create([
+                    'amount' => $change,
+                    'adjusted_on' => now()->toDateString(),
+                    'adjusted_by_user_id' => Auth::id(),
+                ]);
+            }
+        });
+    }
 
     public function getDueAmountAttribute(): float
     {
@@ -66,6 +83,16 @@ class RentInvoice extends Model
         return NumberToWordsHelper::toWords((float) $this->total_payable);
     }
 
+    /** The status that follows from the amounts; an invoice with nothing left to pay is paid. */
+    public static function statusFor(float $totalPayable, float $paidAmount): string
+    {
+        return match (true) {
+            round($paidAmount, 2) >= round($totalPayable, 2) => 'paid',
+            $paidAmount > 0 => 'partially_paid',
+            default => 'unpaid',
+        };
+    }
+
     public function lease(): BelongsTo
     {
         return $this->belongsTo(Lease::class);
@@ -74,6 +101,11 @@ class RentInvoice extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    public function advanceAdjustments(): HasMany
+    {
+        return $this->hasMany(AdvanceAdjustment::class, 'invoice_id');
     }
 
     public function payments(): HasMany

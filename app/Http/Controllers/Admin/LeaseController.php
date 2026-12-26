@@ -21,11 +21,14 @@ class LeaseController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->whereHas('tenant', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
-            })->orWhereHas('flat', function ($q) use ($search) {
-                $q->where('flat_number', 'like', "%{$search}%");
+            // Grouped, so the OR cannot bypass the status filter below
+            $query->where(function ($group) use ($search) {
+                $group->whereHas('tenant', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                })->orWhereHas('flat', function ($q) use ($search) {
+                    $q->where('flat_number', 'like', "%{$search}%");
+                });
             });
         }
 
@@ -76,6 +79,28 @@ class LeaseController extends Controller
         });
 
         return redirect()->route('admin.leases.index')->with('success', 'Lease agreement created and flat status updated to occupied.');
+    }
+
+    /**
+     * Lease details and the settlement of its advance: against invoices, by refund, or both.
+     */
+    public function show(Lease $lease): Response
+    {
+        $lease->load([
+            'tenant',
+            'flat',
+            'invoices' => fn ($query) => $query->orderByDesc('billing_month'),
+            'advanceInvoices' => fn ($query) => $query->orderByDesc('payment_date'),
+            'advanceRefunds' => fn ($query) => $query->latest('id'),
+            'advanceRefunds.refundedBy:id,name',
+            'advanceRefunds.voidedBy:id,name',
+        ]);
+
+        return Inertia::render('admin/leases/show', [
+            'lease' => $lease,
+            'advance' => $lease->advanceSummary(),
+            'today' => now()->toDateString(),
+        ]);
     }
 
     public function terminate(Lease $lease): RedirectResponse

@@ -27,7 +27,7 @@ function statusLease(Flat $flat): Lease
 
     return Lease::create([
         'tenant_id' => $tenant->id, 'flat_id' => $flat->id, 'start_date' => '2026-01-01',
-        'agreed_monthly_rent' => 15000, 'security_deposit' => 30000, 'status' => 'active',
+        'agreed_monthly_rent' => 15000, 'status' => 'active',
     ]);
 }
 

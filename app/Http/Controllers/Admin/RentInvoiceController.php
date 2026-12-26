@@ -9,9 +9,11 @@ use App\Models\Lease;
 use App\Models\RentInvoice;
 use App\Support\DocumentNumber;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,10 +79,11 @@ class RentInvoiceController extends Controller
     {
         $activeLeases = Lease::where('status', 'active')
             ->with(['tenant', 'flat'])
-            ->get();
+            ->get()
+            ->each(fn (Lease $lease) => $lease->setAttribute('advance_balance', $lease->advanceBalance()));
 
         $currentMonth = now()->format('Y-m');
-        $seventhDueDate = Carbon::createFromFormat('Y-m', $currentMonth)->startOfMonth()->addDays(6)->toDateString(); // 7th of month
+        $seventhDueDate = Carbon::createFromFormat('!Y-m', $currentMonth)->startOfMonth()->addDays(6)->toDateString(); // 7th of month
 
         return Inertia::render('admin/invoices/create', [
             'activeLeases' => $activeLeases,
@@ -118,7 +121,16 @@ class RentInvoiceController extends Controller
         $discount = (float) ($data['discount'] ?? 0);
 
         $totalUtility = $water + $service + $gas + $electricity + $internet + $guard;
-        $totalPayable = max(0, $rent + $totalUtility + $other - $advance - $discount);
+        $gross = $rent + $totalUtility + $other;
+
+        if ($discount > $gross) {
+            throw ValidationException::withMessages(['discount' => 'The discount is larger than the bill.']);
+        }
+        if (round($advance + $discount, 2) > round($gross, 2)) {
+            throw ValidationException::withMessages(['advance_adjustment' => 'The advance adjustment is larger than the amount left on the bill.']);
+        }
+
+        $totalPayable = round($gross - $advance - $discount, 2);
 
         $attributes = [
             'lease_id' => $lease->id,
@@ -140,16 +152,25 @@ class RentInvoiceController extends Controller
             'discount' => $discount,
             'total_payable' => $totalPayable,
             'paid_amount' => 0.00,
-            'due_date' => $data['due_date'] ?? Carbon::createFromFormat('Y-m', $data['billing_month'])->startOfMonth()->addDays(6)->toDateString(),
-            'status' => 'unpaid',
+            'due_date' => $data['due_date'] ?? Carbon::createFromFormat('!Y-m', $data['billing_month'])->startOfMonth()->addDays(6)->toDateString(),
+            'status' => RentInvoice::statusFor($totalPayable, 0),
         ];
 
-        $invoiceNo = DB::transaction(function () use ($attributes, $data) {
-            $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', self::invoicePrefix($data['billing_month']), 4);
-            RentInvoice::create(['invoice_no' => $invoiceNo] + $attributes);
+        try {
+            $invoiceNo = DB::transaction(function () use ($attributes, $data, $lease, $advance) {
+                if ($advance > 0) {
+                    $this->ensureAdvanceAvailable($lease->id, $advance, 'advance_adjustment');
+                }
 
-            return $invoiceNo;
-        });
+                $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', self::invoicePrefix($data['billing_month']), 4);
+                RentInvoice::create(['invoice_no' => $invoiceNo] + $attributes);
+
+                return $invoiceNo;
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Another request created it after the check above
+            return back()->with('error', "An invoice for Flat {$lease->flat?->flat_number} for {$data['billing_month']} already exists.");
+        }
 
         return redirect()->route('admin.invoices.index')->with('success', "Invoice {$invoiceNo} created successfully.");
     }
@@ -201,7 +222,7 @@ class RentInvoiceController extends Controller
                 $guard = (float) ($lease->default_guard_bill ?? 0.00);
 
                 $totalUtility = $water + $service + $internet + $guard;
-                $totalPayable = max(0, $rent + $totalUtility + $other);
+                $totalPayable = $rent + $totalUtility + $other;
 
                 RentInvoice::create([
                     'invoice_no' => $invoiceNo,
@@ -225,7 +246,7 @@ class RentInvoiceController extends Controller
                     'total_payable' => $totalPayable,
                     'paid_amount' => 0.00,
                     'due_date' => $dueDate,
-                    'status' => 'unpaid',
+                    'status' => RentInvoice::statusFor($totalPayable, 0),
                 ]);
 
                 $createdCount++;
@@ -249,6 +270,57 @@ class RentInvoiceController extends Controller
         return Inertia::render('admin/invoices/show', [
             'invoice' => $invoice,
         ]);
+    }
+
+    /**
+     * Set how much of the lease's advance this invoice uses. Zero removes the adjustment.
+     */
+    public function adjustAdvance(Request $request, RentInvoice $invoice): RedirectResponse
+    {
+        $data = $request->validate(['amount' => ['required', 'numeric', 'min:0', 'decimal:0,2']]);
+        $amount = (float) $data['amount'];
+
+        DB::transaction(function () use ($invoice, $amount) {
+            Lease::whereKey($invoice->lease_id)->lockForUpdate()->firstOrFail();
+            $invoice = RentInvoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+
+            $current = (float) $invoice->advance_adjustment;
+            $paid = (float) $invoice->paid_amount;
+            $beforeAdvance = round((float) $invoice->total_payable + $current, 2);
+
+            if ($amount > round($beforeAdvance - $paid, 2)) {
+                throw ValidationException::withMessages([
+                    'amount' => 'At most '.number_format($beforeAdvance - $paid, 2).' can be adjusted on this invoice.',
+                ]);
+            }
+            if ($amount > $current) {
+                $this->ensureAdvanceAvailable($invoice->lease_id, round($amount - $current, 2), 'amount');
+            }
+
+            $totalPayable = round($beforeAdvance - $amount, 2);
+            $invoice->update([
+                'advance_adjustment' => $amount,
+                'total_payable' => $totalPayable,
+                'status' => RentInvoice::statusFor($totalPayable, $paid),
+            ]);
+        });
+
+        return back()->with('success', "Advance adjustment on Invoice {$invoice->invoice_no} updated.");
+    }
+
+    /**
+     * Call inside a transaction: the lease row stays locked, so two requests cannot spend
+     * the same advance.
+     */
+    private function ensureAdvanceAvailable(int $leaseId, float $amount, string $field): void
+    {
+        $balance = Lease::whereKey($leaseId)->lockForUpdate()->firstOrFail()->advanceBalance();
+
+        if ($amount > $balance) {
+            throw ValidationException::withMessages([
+                $field => 'Only '.number_format(max(0, $balance), 2).' of this lease\'s advance is left.',
+            ]);
+        }
     }
 
     public function destroy(RentInvoice $invoice): RedirectResponse

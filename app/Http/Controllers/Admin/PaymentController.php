@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePaymentRequest;
+use App\Http\Requests\Admin\VoidRecordRequest;
 use App\Models\Payment;
 use App\Models\RentInvoice;
 use App\Support\DocumentNumber;
@@ -42,12 +43,12 @@ class PaymentController extends Controller
 
         $payments = $query->latest('payment_date')->latest('id')->paginate(10)->withQueryString();
 
-        $totalCollected = Payment::sum('amount_paid');
-        $cashCollected = Payment::where('payment_method', 'cash')->sum('amount_paid');
-        $digitalCollected = Payment::whereIn('payment_method', ['bank', 'bkash', 'nagad'])->sum('amount_paid');
+        $totalCollected = Payment::notVoided()->sum('amount_paid');
+        $cashCollected = Payment::notVoided()->where('payment_method', 'cash')->sum('amount_paid');
+        $digitalCollected = Payment::notVoided()->whereIn('payment_method', ['bank', 'bkash', 'nagad'])->sum('amount_paid');
 
         $stats = [
-            'total_payments_count' => Payment::count(),
+            'total_payments_count' => Payment::notVoided()->count(),
             'total_collected' => (float) $totalCollected,
             'cash_collected' => (float) $cashCollected,
             'digital_collected' => (float) $digitalCollected,
@@ -111,18 +112,10 @@ class PaymentController extends Controller
 
             // Synchronize Invoice Paid Amount & Status
             $newPaid = (float) $invoice->paid_amount + (float) $data['amount_paid'];
-            $totalPayable = (float) $invoice->total_payable;
-
-            $status = 'unpaid';
-            if ($newPaid >= $totalPayable) {
-                $status = 'paid';
-            } elseif ($newPaid > 0) {
-                $status = 'partially_paid';
-            }
 
             $invoice->update([
                 'paid_amount' => $newPaid,
-                'status' => $status,
+                'status' => RentInvoice::statusFor((float) $invoice->total_payable, $newPaid),
             ]);
 
             return [$invoice, $payment];
@@ -134,12 +127,47 @@ class PaymentController extends Controller
         );
     }
 
+    /**
+     * Cancel a payment recorded by mistake and reopen its invoice. The record is kept.
+     */
+    public function void(VoidRecordRequest $request, Payment $payment): RedirectResponse
+    {
+        $voided = DB::transaction(function () use ($request, $payment) {
+            // Same lock as collecting a payment: the invoice first
+            $invoice = $payment->invoice_id
+                ? RentInvoice::whereKey($payment->invoice_id)->lockForUpdate()->firstOrFail()
+                : null;
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($payment->isVoided()) {
+                return false;
+            }
+
+            $payment->markVoided($request->user(), $request->validated('void_reason'));
+
+            if ($invoice) {
+                $paid = max(0, round((float) $invoice->paid_amount - (float) $payment->amount_paid, 2));
+                $invoice->update([
+                    'paid_amount' => $paid,
+                    'status' => RentInvoice::statusFor((float) $invoice->total_payable, $paid),
+                ]);
+            }
+
+            return true;
+        });
+
+        return $voided
+            ? back()->with('success', "Payment {$payment->payment_no} voided. The amount is due again.")
+            : back()->with('error', "Payment {$payment->payment_no} is already voided.");
+    }
+
     public function receipt(Payment $payment): Response
     {
         $payment->load([
             'invoice.tenant',
             'lease.flat',
             'receivedBy',
+            'voidedBy:id,name',
         ]);
 
         return Inertia::render('admin/payments/receipt', [

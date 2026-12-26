@@ -66,7 +66,6 @@ class ClientUttaraPropertySeeder extends Seeder
                     'default_service_charge' => $item['service_charge'],
                     'default_gas_type' => $item['gas_type'],
                     'default_electricity_type' => $item['electricity_type'],
-                    'security_deposit' => $item['monthly_rent'] * 2,
                     'advance_paid' => $item['monthly_rent'],
                     'status' => 'active',
                 ]
