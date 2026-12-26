@@ -3,7 +3,23 @@ import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
-import { Baby, Briefcase, Edit3, Eye, FileText, Heart, Home as HomeIcon, Mail, Phone, PlusCircle, Trash2, UserCheck, Users, X } from 'lucide-react';
+import {
+    Baby,
+    Briefcase,
+    Edit3,
+    Eye,
+    FileText,
+    Heart,
+    Home as HomeIcon,
+    KeyRound,
+    Mail,
+    Phone,
+    PlusCircle,
+    Trash2,
+    UserCheck,
+    Users,
+    X,
+} from 'lucide-react';
 import React, { useState } from 'react';
 
 interface ChildItem {
@@ -280,6 +296,16 @@ export default function TenantsIndex({ tenants, filters, stats }: TenantsIndexPr
                                                 >
                                                     <FileText size={15} />
                                                 </Link>
+                                                <Can permission="manage tenant logins">
+                                                    <Link
+                                                        href={`/admin/tenants/${tenant.id}/portal-access`}
+                                                        className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                                        title="Portal access"
+                                                        aria-label={`Portal access of ${tenant.name}`}
+                                                    >
+                                                        <KeyRound size={15} />
+                                                    </Link>
+                                                </Can>
                                                 <Can permission="edit tenants">
                                                     <Link
                                                         href={`/admin/tenants/${tenant.id}/edit`}

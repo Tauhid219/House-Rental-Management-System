@@ -13,6 +13,8 @@ use Spatie\Permission\Models\Role;
 
 class UserManagementController extends Controller
 {
+    private const TENANT_ACCOUNT = 'This account belongs to a tenant. Turn its portal access on or off from the Tenants page.';
+
     /**
      * Display a listing of system users with their roles.
      */
@@ -21,7 +23,7 @@ class UserManagementController extends Controller
         $search = $request->query('search');
         $roleFilter = $request->query('role');
 
-        $query = User::with('roles')->orderBy('id', 'asc');
+        $query = User::with(['roles', 'tenant:id,user_id'])->orderBy('id', 'asc');
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -90,6 +92,14 @@ class UserManagementController extends Controller
 
         $newRole = $validated['role'];
 
+        if ($user->tenant()->exists()) {
+            return back()->with('error', self::TENANT_ACCOUNT);
+        }
+
+        if ($user->email === null && $newRole !== 'tenant') {
+            return back()->with('error', 'Staff log in with an email address, and this account has none.');
+        }
+
         // Prevent current authenticated admin from self-demoting to non-admin
         if ($user->id === $request->user()->id && $newRole !== 'admin') {
             return back()->with('error', 'You cannot revoke your own administrator privileges.');
@@ -116,6 +126,10 @@ class UserManagementController extends Controller
             return back()->with('error', 'You cannot deactivate your own account.');
         }
 
+        if ($user->tenant()->exists()) {
+            return back()->with('error', self::TENANT_ACCOUNT);
+        }
+
         $user->status = $validated['status'];
         $user->save();
 
@@ -129,6 +143,10 @@ class UserManagementController extends Controller
     {
         if ($user->id === $request->user()->id) {
             return back()->with('error', 'You cannot delete your own account.');
+        }
+
+        if ($user->tenant()->exists()) {
+            return back()->with('error', self::TENANT_ACCOUNT);
         }
 
         $userName = $user->name;

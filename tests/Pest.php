@@ -3,6 +3,8 @@
 use App\Models\Flat;
 use App\Models\Lease;
 use App\Models\Tenant;
+use App\Models\User;
+use App\Support\PortalAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -69,4 +71,17 @@ function advanceLease(float $advance = 30000, string $number = 'B-1', string $st
 function pageProps(string $uri): array
 {
     return test()->get($uri)->assertOk()->viewData('page')['props'];
+}
+
+/** A tenant whose portal access is on, with the password "secret-pass" already chosen. */
+function portalUser(string $phone = '01711000000', string $flat = 'B-1'): User
+{
+    $tenant = advanceLease(0, $flat)->tenant;
+    $tenant->update(['phone' => $phone]);
+    PortalAccess::turnOn($tenant);
+
+    $user = $tenant->fresh()->user;
+    $user->forceFill(['password' => 'secret-pass', 'must_change_password' => false])->save();
+
+    return $user->fresh();
 }

@@ -33,9 +33,11 @@ class PasswordResetLinkController extends Controller
             'email' => 'required|email',
         ]);
 
-        Password::sendResetLink(
-            $request->only('email')
-        );
+        // Tenants log in with their phone; staff reset their password from the Tenants page
+        Password::sendResetLink([
+            'email' => $request->input('email'),
+            'staff' => fn ($query) => $query->where('role', '!=', 'tenant'),
+        ]);
 
         return back()->with('status', __('A reset link will be sent if the account exists.'));
     }

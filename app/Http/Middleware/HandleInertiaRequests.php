@@ -37,6 +37,15 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        // The tenant portal gets only what its pages show
+        if ($request->is('my', 'my/*')) {
+            return array_merge(parent::share($request), [
+                'name' => config('app.name'),
+                'auth' => ['user' => $request->user() ? ['name' => $request->user()->tenant?->name] : null],
+                'flash' => ['success' => fn () => $request->session()->get('success')],
+            ]);
+        }
+
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
         return array_merge(parent::share($request), [

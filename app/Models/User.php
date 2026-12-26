@@ -52,6 +52,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
         ];
     }
 
@@ -95,6 +96,12 @@ class User extends Authenticatable
     public function canAccessAdminPanel(): bool
     {
         return $this->isActive() && filled($this->role) && ! $this->isTenant();
+    }
+
+    /** Tenants log in to their own portal with login_phone, once staff have turned access on. */
+    public function hasPortalAccess(): bool
+    {
+        return $this->isTenant() && $this->isActive() && $this->login_phone !== null;
     }
 
     public function tenant(): HasOne

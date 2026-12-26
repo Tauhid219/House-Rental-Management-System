@@ -114,6 +114,8 @@ Open <http://localhost:8000>. The portal is at `/login`.
 
 Both use `DEMO_USER_PASSWORD`. If you leave it empty, the seeder generates a password and prints it once.
 
+Tenants have a portal of their own at `/my`, in Bangla. Staff turn it on from the tenants list (key icon), which shows a temporary password once. The tenant logs in with their mobile number and chooses their own password.
+
 ## Tests and code style
 
 ```bash
@@ -174,7 +176,8 @@ resources/js/
 ├── components/            Shared UI
 ├── layouts/               Portal, public site and auth layouts
 └── pages/                 One file per screen
-routes/web.php             Public and portal routes, with their permissions
+routes/web.php             Public and admin routes, with their permissions
+routes/portal.php          Tenant portal (/my)
 tests/Feature/             Feature tests
 docs/                      Development notes, some in Bangla
 ```

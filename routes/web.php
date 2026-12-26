@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\FlatController;
 use App\Http\Controllers\Admin\LeaseController;
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PortalAccessController;
 use App\Http\Controllers\Admin\RentInvoiceController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
@@ -56,6 +57,13 @@ Route::middleware(['auth', 'staff'])->group(function () {
             ->middlewareFor(['create', 'store'], 'permission:create tenants')
             ->middlewareFor(['edit', 'update'], 'permission:edit tenants')
             ->middlewareFor('destroy', 'permission:delete tenants');
+
+        // The tenant's login to the tenant portal
+        Route::middleware('permission:manage tenant logins')->group(function () {
+            Route::get('tenants/{tenant}/portal-access', [PortalAccessController::class, 'show'])->name('tenants.portal-access.show');
+            Route::post('tenants/{tenant}/portal-access', [PortalAccessController::class, 'store'])->name('tenants.portal-access.store');
+            Route::delete('tenants/{tenant}/portal-access', [PortalAccessController::class, 'destroy'])->name('tenants.portal-access.destroy');
+        });
 
         // Leases Management
         Route::get('leases', [LeaseController::class, 'index'])->name('leases.index')->middleware('permission:view leases');
@@ -150,5 +158,6 @@ Route::middleware(['auth', 'staff'])->group(function () {
     });
 });
 
+require __DIR__.'/portal.php';
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

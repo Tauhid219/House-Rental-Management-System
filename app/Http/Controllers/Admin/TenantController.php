@@ -9,6 +9,7 @@ use App\Models\AdvanceInvoice;
 use App\Models\Lease;
 use App\Models\RentInvoice;
 use App\Models\Tenant;
+use App\Support\PortalAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -73,8 +74,13 @@ class TenantController extends Controller
 
     public function update(UpdateTenantRequest $request, Tenant $tenant): RedirectResponse
     {
-        $data = $request->validated();
-        $tenant->update($data);
+        DB::transaction(function () use ($request, $tenant) {
+            $tenant->update($request->validated());
+
+            if ($tenant->wasChanged('phone')) {
+                PortalAccess::phoneChanged($tenant);
+            }
+        });
 
         return redirect()->route('admin.tenants.index')->with('success', "Tenant {$tenant->name} updated successfully.");
     }

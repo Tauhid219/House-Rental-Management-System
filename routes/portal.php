@@ -1,0 +1,27 @@
+<?php
+
+use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\PasswordController;
+use App\Http\Controllers\Portal\SessionController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| The tenant portal. Start every query from the logged-in user's tenant, never take a tenant
+| id from the URL, and send named fields instead of whole models.
+*/
+Route::prefix('my')->name('portal.')->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('login', [SessionController::class, 'create'])->name('login');
+        Route::post('login', [SessionController::class, 'store'])->name('login.store');
+    });
+
+    Route::middleware(['auth', 'portal', 'auth.session'])->group(function () {
+        Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
+        Route::put('password', [PasswordController::class, 'update'])->name('password.update')->middleware('throttle:10,1');
+        Route::post('logout', [SessionController::class, 'destroy'])->name('logout');
+
+        Route::middleware('portal.password')->group(function () {
+            Route::get('/', HomeController::class)->name('home');
+        });
+    });
+});

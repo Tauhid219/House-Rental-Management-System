@@ -43,6 +43,15 @@ class Tenant extends Model
         'adult_members' => 'array',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleted(function (Tenant $tenant) {
+            if ($tenant->user?->isTenant()) {
+                $tenant->user->delete();
+            }
+        });
+    }
+
     protected function auditHidden(): array
     {
         return ['nid_passport', 'spouse_nid', 'children', 'adult_members'];

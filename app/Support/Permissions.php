@@ -13,7 +13,7 @@ class Permissions
     /** @var array<string, list<string>> */
     public const GROUPS = [
         'Flats & Properties' => ['view flats', 'create flats', 'edit flats', 'delete flats'],
-        'Tenants Directory' => ['view tenants', 'create tenants', 'edit tenants', 'delete tenants'],
+        'Tenants Directory' => ['view tenants', 'create tenants', 'edit tenants', 'delete tenants', 'manage tenant logins'],
         'Lease Agreements' => ['view leases', 'create leases', 'edit leases', 'delete leases'],
         'Rent & Advance Invoices' => ['view invoices', 'create invoices', 'edit invoices', 'delete invoices', 'refund advances'],
         'Payments & Receipts' => ['view payments', 'create payments', 'void payments'],

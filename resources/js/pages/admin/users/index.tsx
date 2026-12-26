@@ -13,12 +13,13 @@ interface RoleOption {
 interface UserItem {
     id: number;
     name: string;
-    email: string;
+    email: string | null;
     phone: string | null;
     role: string;
     status: 'active' | 'inactive';
     created_at: string;
     roles: RoleOption[];
+    tenant: { id: number } | null;
 }
 
 interface PaginatedUsers {
@@ -95,7 +96,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
             return;
         }
 
-        if (confirm(`Are you sure you want to permanently delete user '${user.name}' (${user.email})? This action cannot be undone.`)) {
+        if (confirm(`Are you sure you want to permanently delete user '${user.name}' (${user.email ?? user.phone})? This action cannot be undone.`)) {
             router.delete(`/admin/users/${user.id}`, { preserveScroll: true });
         }
     };
@@ -244,6 +245,8 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                 ) : (
                                     users.data.map((user) => {
                                         const isCurrentUser = user.id === auth.user.id;
+                                        // Tenant accounts are managed from the tenant's portal access page
+                                        const isLocked = isCurrentUser || user.tenant !== null;
                                         const currentRoleName = user.roles[0]?.name || user.role || 'tenant';
 
                                         return (
@@ -269,7 +272,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
 
                                                 <td className="px-4 py-3.5">
                                                     <div className="space-y-0.5">
-                                                        <div className="font-medium text-slate-800 dark:text-slate-200">{user.email}</div>
+                                                        <div className="font-medium text-slate-800 dark:text-slate-200">
+                                                            {user.email ?? 'Logs in by phone'}
+                                                        </div>
                                                         <div className="text-[11px] text-slate-400">{user.phone || 'No phone recorded'}</div>
                                                     </div>
                                                 </td>
@@ -292,7 +297,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                 <td className="px-4 py-3.5">
                                                     <select
                                                         value={currentRoleName}
-                                                        disabled={isCurrentUser}
+                                                        disabled={isLocked}
                                                         onChange={(e) => handleRoleChange(user, e.target.value)}
                                                         className="rounded border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
                                                     >
@@ -308,7 +313,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleStatusToggle(user)}
-                                                        disabled={isCurrentUser}
+                                                        disabled={isLocked}
                                                         className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
                                                             user.status === 'active'
                                                                 ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300'
@@ -330,11 +335,25 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                 </td>
 
                                                 <td className="px-4 py-3.5 text-right">
+                                                    {user.tenant && (
+                                                        <Link
+                                                            href={`/admin/tenants/${user.tenant.id}/portal-access`}
+                                                            className="mr-2 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                                        >
+                                                            Portal access
+                                                        </Link>
+                                                    )}
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteUser(user)}
-                                                        disabled={isCurrentUser}
-                                                        title={isCurrentUser ? 'Cannot delete your own active account' : 'Delete user account'}
+                                                        disabled={isLocked}
+                                                        title={
+                                                            user.tenant
+                                                                ? "Managed from the tenant's page"
+                                                                : isCurrentUser
+                                                                  ? 'Cannot delete your own active account'
+                                                                  : 'Delete user account'
+                                                        }
                                                         className="inline-flex items-center justify-center rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                                                     >
                                                         <Trash2 size={14} />
