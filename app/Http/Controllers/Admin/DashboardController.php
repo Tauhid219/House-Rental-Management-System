@@ -31,7 +31,7 @@ class DashboardController extends Controller
         $activeTenants = Tenant::where('status', 'active')->count();
         $activeLeases = Lease::where('status', 'active')->count();
 
-        $monthlyRentExpected = Lease::where('status', 'active')->sum('agreed_monthly_rent');
+        $monthlyRentExpected = Lease::totalCurrentRent();
 
         $pendingInvoicesCount = RentInvoice::whereIn('status', ['unpaid', 'partially_paid'])->count();
         $pendingInvoicesSum = RentInvoice::whereIn('status', ['unpaid', 'partially_paid'])->sum(DB::raw('total_payable - paid_amount'));
@@ -39,10 +39,11 @@ class DashboardController extends Controller
 
         $newContactsCount = Contact::where('status', 'new')->count();
 
-        $recentLeases = Lease::with(['tenant', 'flat'])
+        $recentLeases = Lease::with(['tenant', 'flat', 'renewals'])
             ->latest()
             ->take(5)
-            ->get();
+            ->get()
+            ->append('current_rent');
 
         $recentContacts = Contact::latest()
             ->take(5)

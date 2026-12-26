@@ -40,7 +40,7 @@ export default function AdminCard({
             className={`overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 ${outlineVariants[variant]} ${className}`}
         >
             {(title || actionElements) && (
-                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-slate-800">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 dark:border-slate-800">
                     <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100">
                         {Icon && <Icon size={18} className="text-slate-500 dark:text-slate-400" />}
                         <span>{title}</span>

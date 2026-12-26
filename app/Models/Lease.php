@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+use App\Models\Concerns\HasDocuments;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lease extends Model
 {
-    use HasFactory;
+    use Auditable, HasDocuments, HasFactory;
 
     protected $fillable = [
         'tenant_id',
@@ -54,6 +56,30 @@ class Lease extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(RentInvoice::class);
+    }
+
+    public function renewals(): HasMany
+    {
+        return $this->hasMany(LeaseRenewal::class)->orderBy('rent_from')->orderBy('id');
+    }
+
+    /** The rent of a billing month (Y-m): a renewal's new rent starts only from its own month. */
+    public function rentFor(string $billingMonth): float
+    {
+        $upcoming = $this->renewals->first(fn (LeaseRenewal $renewal) => $renewal->rent_from > $billingMonth);
+
+        return (float) ($upcoming?->previous_rent ?? $this->agreed_monthly_rent);
+    }
+
+    /** This month's rent. After a renewal, agreed_monthly_rent may hold a rent that starts later. */
+    public function getCurrentRentAttribute(): float
+    {
+        return $this->rentFor(now()->format('Y-m'));
+    }
+
+    public static function totalCurrentRent(): float
+    {
+        return (float) static::active()->with('renewals')->get()->sum('current_rent');
     }
 
     public function advanceInvoices(): HasMany

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,6 +87,7 @@ class RoleController extends Controller
         if (! empty($validated['permissions'])) {
             $role->syncPermissions($validated['permissions']);
         }
+        $this->logPermissions('created', $role, []);
 
         return redirect()
             ->route('admin.roles.index')
@@ -124,6 +126,8 @@ class RoleController extends Controller
         }
 
         $validated = $request->validate($rules);
+        $oldName = $role->name;
+        $oldPermissions = $this->permissionNames($role);
 
         if (! $isProtected && isset($validated['name'])) {
             $role->name = strtolower(trim($validated['name']));
@@ -138,10 +142,35 @@ class RoleController extends Controller
         }
 
         $role->syncPermissions($permissionsToSync);
+        $this->logPermissions('updated', $role, $oldPermissions, $oldName);
 
         return redirect()
             ->route('admin.roles.index')
             ->with('success', "Role '{$role->name}' and its permissions updated successfully.");
+    }
+
+    /** @return list<string> */
+    private function permissionNames(Role $role): array
+    {
+        return $role->permissions()->orderBy('name')->pluck('name')->all();
+    }
+
+    /** Roles belong to the permission package, so their changes are logged here. */
+    private function logPermissions(string $action, Role $role, array $oldPermissions, ?string $oldName = null): void
+    {
+        $permissions = $this->permissionNames($role);
+        $changes = [];
+
+        if ($oldName !== null && $oldName !== $role->name) {
+            $changes['name'] = ['old' => $oldName, 'new' => $role->name];
+        }
+        if ($oldPermissions !== $permissions) {
+            $changes['permissions'] = ['old' => $oldPermissions, 'new' => $permissions];
+        }
+
+        if ($changes !== [] || $action === 'created') {
+            AuditLog::record($action, $role, $role->name, $changes);
+        }
     }
 
     /**
@@ -158,7 +187,9 @@ class RoleController extends Controller
         }
 
         $roleName = $role->name;
+        $oldPermissions = $this->permissionNames($role);
         $role->delete();
+        AuditLog::record('deleted', $role, $roleName, ['permissions' => ['old' => $oldPermissions, 'new' => null]]);
 
         return redirect()
             ->route('admin.roles.index')

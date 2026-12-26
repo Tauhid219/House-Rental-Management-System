@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Flat;
+use App\Models\Lease;
+use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +50,23 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function advanceLease(float $advance = 30000, string $number = 'B-1', string $status = 'active'): Lease
+{
+    $flat = Flat::create([
+        'flat_number' => $number, 'floor' => '1st', 'size_sqft' => 900, 'bedrooms' => 2,
+        'bathrooms' => 2, 'rent_cost' => 16000, 'status' => $status === 'active' ? 'occupied' : 'vacant',
+    ]);
+    $tenant = Tenant::create(['name' => "Tenant {$number}", 'nid_passport' => $number, 'phone' => '017', 'status' => 'active']);
+
+    return Lease::create([
+        'tenant_id' => $tenant->id, 'flat_id' => $flat->id, 'start_date' => '2026-01-01',
+        'agreed_monthly_rent' => 16000, 'advance_paid' => $advance, 'status' => $status,
+    ]);
+}
+
+function pageProps(string $uri): array
+{
+    return test()->get($uri)->assertOk()->viewData('page')['props'];
 }

@@ -11,20 +11,6 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 
-function advanceLease(float $advance = 30000, string $number = 'B-1', string $status = 'active'): Lease
-{
-    $flat = Flat::create([
-        'flat_number' => $number, 'floor' => '1st', 'size_sqft' => 900, 'bedrooms' => 2,
-        'bathrooms' => 2, 'rent_cost' => 16000, 'status' => $status === 'active' ? 'occupied' : 'vacant',
-    ]);
-    $tenant = Tenant::create(['name' => "Tenant {$number}", 'nid_passport' => $number, 'phone' => '017', 'status' => 'active']);
-
-    return Lease::create([
-        'tenant_id' => $tenant->id, 'flat_id' => $flat->id, 'start_date' => '2026-01-01',
-        'agreed_monthly_rent' => 16000, 'advance_paid' => $advance, 'status' => $status,
-    ]);
-}
-
 function billFor(Lease $lease, array $overrides = []): array
 {
     return $overrides + ['lease_id' => $lease->id, 'billing_month' => '2026-09', 'rent_amount' => 16000];
@@ -45,11 +31,6 @@ function collect16k(RentInvoice $invoice, float $amount = 16000): Payment
     ])->assertSessionHasNoErrors();
 
     return Payment::latest('id')->first();
-}
-
-function pageProps(string $uri): array
-{
-    return test()->get($uri)->assertOk()->viewData('page')['props'];
 }
 
 beforeEach(function () {

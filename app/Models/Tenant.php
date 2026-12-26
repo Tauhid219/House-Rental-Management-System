@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+use App\Models\Concerns\HasDocuments;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Tenant extends Model
 {
-    use HasFactory;
+    use Auditable, HasDocuments, HasFactory;
 
     protected $fillable = [
         'user_id',
@@ -40,6 +42,11 @@ class Tenant extends Model
         'children' => 'array',
         'adult_members' => 'array',
     ];
+
+    protected function auditHidden(): array
+    {
+        return ['nid_passport', 'spouse_nid', 'children', 'adult_members'];
+    }
 
     public function user(): BelongsTo
     {

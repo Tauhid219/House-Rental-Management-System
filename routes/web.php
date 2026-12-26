@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdvanceInvoiceController;
 use App\Http\Controllers\Admin\AdvanceRefundController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ContactInquiryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\FlatController;
 use App\Http\Controllers\Admin\LeaseController;
@@ -60,9 +62,23 @@ Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('leases/create', [LeaseController::class, 'create'])->name('leases.create')->middleware('permission:create leases');
         Route::post('leases', [LeaseController::class, 'store'])->name('leases.store')->middleware('permission:create leases');
         Route::get('leases/{lease}', [LeaseController::class, 'show'])->name('leases.show')->middleware('permission:view leases');
+        Route::get('leases/{lease}/edit', [LeaseController::class, 'edit'])->name('leases.edit')->middleware('permission:edit leases');
+        Route::put('leases/{lease}', [LeaseController::class, 'update'])->name('leases.update')->middleware('permission:edit leases');
+        Route::post('leases/{lease}/renewals', [LeaseController::class, 'renew'])->name('leases.renew')->middleware('permission:edit leases');
         Route::post('leases/{lease}/advance-refunds', [AdvanceRefundController::class, 'store'])->name('advance-refunds.store')->middleware('permission:refund advances');
         Route::post('advance-refunds/{advanceRefund}/void', [AdvanceRefundController::class, 'void'])->name('advance-refunds.void')->middleware('permission:refund advances');
         Route::post('leases/{lease}/terminate', [LeaseController::class, 'terminate'])->name('leases.terminate')->middleware('permission:edit leases');
+
+        // Tenant and lease documents (private files); a document is found only under its own owner
+        Route::scopeBindings()->group(function () {
+            Route::get('tenants/{tenant}/documents', [DocumentController::class, 'tenantIndex'])->name('tenants.documents.index')->middleware('permission:view tenants');
+            Route::post('tenants/{tenant}/documents', [DocumentController::class, 'storeForTenant'])->name('tenants.documents.store')->middleware('permission:edit tenants');
+            Route::get('tenants/{tenant}/documents/{document}', [DocumentController::class, 'showForTenant'])->name('tenants.documents.show')->middleware('permission:view tenants');
+            Route::delete('tenants/{tenant}/documents/{document}', [DocumentController::class, 'destroyForTenant'])->name('tenants.documents.destroy')->middleware('permission:delete tenants');
+            Route::post('leases/{lease}/documents', [DocumentController::class, 'storeForLease'])->name('leases.documents.store')->middleware('permission:edit leases');
+            Route::get('leases/{lease}/documents/{document}', [DocumentController::class, 'showForLease'])->name('leases.documents.show')->middleware('permission:view leases');
+            Route::delete('leases/{lease}/documents/{document}', [DocumentController::class, 'destroyForLease'])->name('leases.documents.destroy')->middleware('permission:delete leases');
+        });
 
         // Rent Invoices & Billing
         Route::get('invoices', [RentInvoiceController::class, 'index'])->name('invoices.index')->middleware('permission:view invoices');
@@ -108,6 +124,9 @@ Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('reports/collection', [ReportController::class, 'collection'])->name('reports.collection')->middleware('permission:view reports');
         Route::get('reports/dues', [ReportController::class, 'dueList'])->name('reports.dues')->middleware('permission:view reports');
         Route::get('reports/income-expense', [ReportController::class, 'incomeExpense'])->name('reports.income-expense')->middleware('permission:view reports');
+
+        // Who changed what
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index')->middleware('permission:view audit log');
 
         // Website Inquiries & Leads
         Route::get('contacts', [ContactInquiryController::class, 'index'])->name('contacts.index')->middleware('permission:view contacts');

@@ -31,6 +31,8 @@ A web application for running a residential rental building in Bangladesh. It co
 - Flats with utility meter and card numbers. Occupancy status follows leases and open maintenance tickets automatically
 - Tenant profiles with family members, workplace and emergency contact
 - Leases with their own default monthly charges, and a guard against two active leases on one flat
+- Lease editing and renewal. A renewal keeps the advance and unpaid bills, and applies a new rent from the month you choose
+- Private document storage for tenants and leases: NID scans, photos, agreements and police forms (PDF or image, up to 5 MB)
 
 **Billing**
 - Monthly invoices covering rent, water, service charge, gas, electricity, internet, guard bill, discounts and advance adjustment
@@ -49,6 +51,7 @@ A web application for running a residential rental building in Bangladesh. It co
 **Access control**
 - Every management route checks a permission; the interface hides what a user cannot do
 - Admins create roles and choose their permissions
+- An audit log records who created, changed, voided or deleted a record, with the old and new values. Identity numbers and passwords are left out
 - No public registration: an admin creates staff accounts
 
 The portal works on phones, supports light and dark themes, and can be installed to the home screen.
@@ -107,7 +110,7 @@ Open <http://localhost:8000>. The portal is at `/login`.
 | Role | Email | Access |
 |---|---|---|
 | Admin | `admin@rental.com` | Everything, including users and roles |
-| Manager | `manager@rental.com` | View, create and edit; no deletions, refunds or voiding by default |
+| Manager | `manager@rental.com` | View, create and edit; no deletions, refunds, voiding or audit log by default |
 
 Both use `DEMO_USER_PASSWORD`. If you leave it empty, the seeder generates a password and prints it once.
 
@@ -138,6 +141,8 @@ php artisan optimize
 ```
 
 `admin:create` asks for the first administrator's name, email and password. Demo accounts and demo data are never created in production.
+
+PHP's `upload_max_filesize` and `post_max_size` must be at least 5 MB and 6 MB for the full document size; the upload form shows the limit in effect.
 
 Compiled assets are committed in `public/build`, so shared hosting such as cPanel does not need Node.js. Run `npm run build` and commit the result after changing the frontend.
 
@@ -170,16 +175,15 @@ To add a permission, list it in `app/Support/Permissions.php`, add a migration f
 
 ## Handling real tenant data
 
-This repository is public. Do not commit tenant names, phone numbers, national ID numbers or client spreadsheets. `storage/app/private/` is ignored by Git and is where private import files and vouchers are kept.
+This repository is public. Do not commit tenant names, phone numbers, national ID numbers or client spreadsheets. `storage/app/private/` is ignored by Git and is where private import files, vouchers and tenant documents are kept. Back it up together with the database.
 
 ## Known limitations
 
-- Leases cannot be edited or renewed.
 - Payments are recorded by hand; there is no online payment gateway.
 - Tenants have no portal of their own, and no SMS or email reminders are sent.
 - The building name and address are written in the code and support a single building.
 
-Next: lease editing, document uploads and an audit log.
+Next: automatic monthly billing and reminders.
 
 ## License
 

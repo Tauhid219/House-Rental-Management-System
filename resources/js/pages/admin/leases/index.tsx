@@ -10,7 +10,7 @@ interface LeaseItem {
     id: number;
     start_date: string;
     end_date?: string;
-    agreed_monthly_rent: number | string;
+    current_rent: number;
     advance_paid: number | string;
     status: 'active' | 'closed';
     tenant?: {
@@ -32,6 +32,7 @@ interface PaginationLink {
 }
 
 interface LeasesIndexProps {
+    today: string;
     leases: {
         data: LeaseItem[];
         links: PaginationLink[];
@@ -56,7 +57,20 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Leases Management', href: '/admin/leases' },
 ];
 
-export default function LeasesIndex({ leases, filters, stats }: LeasesIndexProps) {
+/** Flags active leases that need renewing: past their end date, or within 60 days of it. */
+function EndNotice({ endDate, today }: { endDate: string; today: string }) {
+    const days = Math.round((Date.parse(endDate) - Date.parse(today)) / 86400000);
+
+    if (days > 60) return null;
+
+    return (
+        <div className={`text-[11px] font-semibold ${days < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`}>
+            {days < 0 ? 'Term has ended' : days === 0 ? 'Ends today' : `Ends in ${days} ${days === 1 ? 'day' : 'days'}`}
+        </div>
+    );
+}
+
+export default function LeasesIndex({ leases, filters, stats, today }: LeasesIndexProps) {
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || 'all');
 
@@ -207,10 +221,11 @@ export default function LeasesIndex({ leases, filters, stats }: LeasesIndexProps
                                         <td className="px-5 py-3.5">
                                             <div className="font-medium text-slate-800 dark:text-slate-200">Start: {lease.start_date}</div>
                                             <span className="text-[11px] text-slate-400">End: {lease.end_date || 'Open-ended (No expiry)'}</span>
+                                            {lease.status === 'active' && lease.end_date && <EndNotice endDate={lease.end_date} today={today} />}
                                         </td>
                                         <td className="px-5 py-3.5">
                                             <div className="text-xs font-bold text-slate-900 dark:text-white">
-                                                ৳{Number(lease.agreed_monthly_rent).toLocaleString()} / month
+                                                ৳{lease.current_rent.toLocaleString()} / month
                                             </div>
                                             <span className="text-[11px] text-slate-400">
                                                 Advance received: ৳{Number(lease.advance_paid).toLocaleString()}

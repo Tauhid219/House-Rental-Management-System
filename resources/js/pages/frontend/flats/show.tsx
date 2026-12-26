@@ -39,7 +39,7 @@ export default function FlatShow({ flat, relatedFlats }: Props) {
     };
 
     const isVacant = flat.status === 'vacant';
-    const securityDeposit = Number(flat.rent_cost) * 2;
+    const advance = Number(flat.rent_cost);
 
     const defaultAmenities = [
         '24/7 Monitored CCTV Security',
@@ -222,7 +222,7 @@ export default function FlatShow({ flat, relatedFlats }: Props) {
                             <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
                                 <div>
                                     <span className="block text-slate-500">Advance / Security Deposit (Refundable)</span>
-                                    <strong className="text-sm text-slate-200">৳ {securityDeposit.toLocaleString()} (2 Months)</strong>
+                                    <strong className="text-sm text-slate-200">৳ {advance.toLocaleString()} (1 month's rent)</strong>
                                 </div>
                                 <div>
                                     <span className="block text-slate-500">Minimum Lease Period</span>

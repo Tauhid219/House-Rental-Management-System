@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Lease;
+use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Short names in documents.documentable_type instead of class names
+        Relation::morphMap(['tenant' => Tenant::class, 'lease' => Lease::class]);
+
         // Admins hold every permission, so editing the role can never lock them out.
         Gate::before(fn (User $user) => $user->hasRole('admin') ? true : null);
     }

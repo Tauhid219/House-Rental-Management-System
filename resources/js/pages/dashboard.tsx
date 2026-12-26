@@ -18,7 +18,7 @@ interface LeaseItem {
         floor: string;
     };
     start_date: string;
-    agreed_monthly_rent: number | string;
+    current_rent: number;
     status: 'active' | 'closed';
 }
 
@@ -210,7 +210,7 @@ export default function Dashboard({ stats, recentLeases, recentContacts, flatsBy
                                                 </div>
                                                 <div className="text-right">
                                                     <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                                                        ৳{Number(lease.agreed_monthly_rent).toLocaleString()}
+                                                        ৳{lease.current_rent.toLocaleString()}
                                                     </span>
                                                     <span className="block text-[10px] text-slate-400">{lease.start_date}</span>
                                                 </div>
@@ -253,7 +253,7 @@ export default function Dashboard({ stats, recentLeases, recentContacts, flatsBy
                                                         <span className="block text-[11px] text-slate-400">{lease.tenant?.phone}</span>
                                                     </td>
                                                     <td className="px-5 py-3.5 font-bold text-slate-800 dark:text-slate-200">
-                                                        ৳{Number(lease.agreed_monthly_rent).toLocaleString()}
+                                                        ৳{lease.current_rent.toLocaleString()}
                                                     </td>
                                                     <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400">{lease.start_date}</td>
                                                     <td className="px-5 py-3.5 text-right">

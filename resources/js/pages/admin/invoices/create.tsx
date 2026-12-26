@@ -17,6 +17,7 @@ interface LeaseOption {
     default_guard_bill?: number | string;
     start_date?: string;
     advance_balance: number;
+    renewals: { rent_from: string; previous_rent: number | string }[];
     tenant?: {
         id: number;
         name: string;
@@ -46,13 +47,20 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Create Single Invoice', href: '/admin/invoices/create' },
 ];
 
+/** The rent for a billing month; a renewal's new rent starts only from its own month. The server decides the same way. */
+function rentFor(lease: LeaseOption, billingMonth: string): number {
+    const upcoming = lease.renewals.find((renewal) => renewal.rent_from > billingMonth);
+
+    return Number(upcoming?.previous_rent ?? lease.agreed_monthly_rent);
+}
+
 export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defaultDueDate }: CreateInvoiceProps) {
     const firstLease = activeLeases.length > 0 ? activeLeases[0] : null;
 
     const { data, setData, post, processing, errors } = useForm({
         lease_id: firstLease ? firstLease.id : '',
         billing_month: defaultBillingMonth,
-        rent_amount: firstLease ? Number(firstLease.agreed_monthly_rent) : 0,
+        rent_amount: firstLease ? rentFor(firstLease, defaultBillingMonth) : 0,
         water_bill: firstLease?.default_water_bill !== undefined ? Number(firstLease.default_water_bill) : 1000,
         service_charge: firstLease?.default_service_charge !== undefined ? Number(firstLease.default_service_charge) : 3500,
         gas_bill: 0,
@@ -75,7 +83,7 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                 ...prev,
                 lease_id: leaseId,
                 advance_adjustment: 0,
-                rent_amount: Number(selected.agreed_monthly_rent),
+                rent_amount: rentFor(selected, prev.billing_month),
                 water_bill: selected.default_water_bill !== undefined ? Number(selected.default_water_bill) : prev.water_bill,
                 service_charge: selected.default_service_charge !== undefined ? Number(selected.default_service_charge) : 3500,
                 gas_type: selected.default_gas_type || prev.gas_type,
@@ -169,7 +177,7 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                         {activeLeases.map((l) => (
                                             <option key={l.id} value={l.id}>
                                                 Flat {l.flat?.flat_number} ({l.flat?.floor}) — {l.tenant?.name} [Agreed Rent: ৳
-                                                {Number(l.agreed_monthly_rent).toLocaleString()}]
+                                                {rentFor(l, data.billing_month).toLocaleString()}]
                                             </option>
                                         ))}
                                     </select>
@@ -184,7 +192,13 @@ export default function InvoiceCreate({ activeLeases, defaultBillingMonth, defau
                                         <input
                                             type="month"
                                             value={data.billing_month}
-                                            onChange={(e) => setData('billing_month', e.target.value)}
+                                            onChange={(e) =>
+                                                setData((prev) => ({
+                                                    ...prev,
+                                                    billing_month: e.target.value,
+                                                    rent_amount: selectedLease ? rentFor(selectedLease, e.target.value) : prev.rent_amount,
+                                                }))
+                                            }
                                             className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                                             required
                                         />

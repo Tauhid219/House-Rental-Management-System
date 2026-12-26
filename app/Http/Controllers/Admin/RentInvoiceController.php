@@ -78,7 +78,7 @@ class RentInvoiceController extends Controller
     public function create(): Response
     {
         $activeLeases = Lease::where('status', 'active')
-            ->with(['tenant', 'flat'])
+            ->with(['tenant', 'flat', 'renewals'])
             ->get()
             ->each(fn (Lease $lease) => $lease->setAttribute('advance_balance', $lease->advanceBalance()));
 
@@ -106,8 +106,8 @@ class RentInvoiceController extends Controller
             return back()->with('error', "An invoice for Flat {$lease->flat?->flat_number} for {$data['billing_month']} already exists.");
         }
 
-        // Fixed rent from lease agreement
-        $rent = (float) $lease->agreed_monthly_rent;
+        // Fixed by the lease, whatever the form sent
+        $rent = $lease->rentFor($data['billing_month']);
         $water = (float) ($data['water_bill'] ?? 0);
         $service = (float) ($data['service_charge'] ?? 0);
         $gas = (float) ($data['gas_bill'] ?? 0);
@@ -185,7 +185,7 @@ class RentInvoiceController extends Controller
             : (isset($data['utility_charges']) ? (float) $data['utility_charges'] : null);
         $other = (float) ($data['other_charges'] ?? 0);
 
-        $activeLeases = Lease::where('status', 'active')->with(['tenant', 'flat'])->get();
+        $activeLeases = Lease::where('status', 'active')->with(['tenant', 'flat', 'renewals'])->get();
 
         if ($activeLeases->isEmpty()) {
             return back()->with('error', 'No active leases found to generate rent invoices.');
@@ -213,7 +213,7 @@ class RentInvoiceController extends Controller
 
                 $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', self::invoicePrefix($billingMonth), 4);
 
-                $rent = (float) $lease->agreed_monthly_rent;
+                $rent = $lease->rentFor($billingMonth);
                 $water = (float) ($lease->default_water_bill ?? 0.00);
                 $service = $overrideService !== null ? $overrideService : (float) ($lease->default_service_charge ?? 3500.00);
                 $gasType = $lease->default_gas_type ?? 'prepaid';

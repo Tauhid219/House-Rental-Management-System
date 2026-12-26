@@ -11,6 +11,7 @@ use App\Models\RentInvoice;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -95,7 +96,7 @@ class TenantController extends Controller
         }
 
         $name = $tenant->name;
-        $tenant->delete();
+        DB::transaction(fn () => $tenant->delete());
 
         return redirect()->route('admin.tenants.index')->with('success', "Tenant {$name} removed successfully.");
     }

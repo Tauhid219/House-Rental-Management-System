@@ -1,11 +1,13 @@
 import AdminCard from '@/components/admin/admin-card';
+import DocumentsCard, { type DocumentItem, type DocumentOptions } from '@/components/admin/documents-card';
+import RenewLeaseDialog from '@/components/admin/renew-lease-dialog';
 import VoidRecordDialog from '@/components/admin/void-record-dialog';
 import Can from '@/components/can';
 import { useCan } from '@/hooks/use-can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import React from 'react';
 
 interface LeaseInvoice {
@@ -40,21 +42,37 @@ interface Refund {
     void_reason: string | null;
 }
 
+interface Renewal {
+    id: number;
+    previous_end_date: string | null;
+    end_date: string | null;
+    previous_rent: number | string;
+    monthly_rent: number | string;
+    rent_from: string;
+    notes: string | null;
+    created_at: string;
+    renewed_by: { name: string } | null;
+}
+
 interface LeaseShowProps {
     lease: {
         id: number;
         start_date: string;
         end_date: string | null;
         agreed_monthly_rent: number | string;
+        current_rent: number;
         status: 'active' | 'closed';
         tenant?: { name: string; phone: string };
         flat?: { flat_number: string; floor: string };
         invoices: LeaseInvoice[];
         advance_invoices: AdvanceReceipt[];
         advance_refunds: Refund[];
+        renewals: Renewal[];
+        documents: DocumentItem[];
     };
     advance: { received: number; adjusted: number; refunded: number; balance: number };
     today: string;
+    documentOptions: DocumentOptions;
 }
 
 const PAYMENT_METHODS: Record<string, string> = {
@@ -228,7 +246,7 @@ function RefundForm({ leaseId, balance, today }: { leaseId: number; balance: num
     );
 }
 
-export default function LeaseShow({ lease, advance, today }: LeaseShowProps) {
+export default function LeaseShow({ lease, advance, today, documentOptions }: LeaseShowProps) {
     const can = useCan();
     const flatNumber = lease.flat?.flat_number ?? 'N/A';
     const breadcrumbs: BreadcrumbItem[] = [
@@ -246,16 +264,28 @@ export default function LeaseShow({ lease, advance, today }: LeaseShowProps) {
     return (
         <AdminLayout title={`Lease #${lease.id} • Skyline Heights`} breadcrumbs={breadcrumbs}>
             <div className="space-y-6">
+                <Link
+                    href="/admin/leases"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                >
+                    <ArrowLeft size={14} />
+                    <span>All leases</span>
+                </Link>
                 <AdminCard
                     title={`Flat ${flatNumber}: ${lease.tenant?.name ?? 'Unassigned'}`}
                     tools={
-                        <Link
-                            href="/admin/leases"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                        >
-                            <ArrowLeft size={14} />
-                            <span>All leases</span>
-                        </Link>
+                        lease.status === 'active' && (
+                            <Can permission="edit leases">
+                                <Link
+                                    href={`/admin/leases/${lease.id}/edit`}
+                                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                >
+                                    <Pencil size={13} />
+                                    <span>Edit</span>
+                                </Link>
+                                <RenewLeaseDialog key={`${lease.end_date}-${lease.agreed_monthly_rent}`} lease={lease} today={today} />
+                            </Can>
+                        )
                     }
                 >
                     <dl className="grid grid-cols-2 gap-4 text-xs text-slate-800 lg:grid-cols-4 dark:text-slate-200">
@@ -271,13 +301,34 @@ export default function LeaseShow({ lease, advance, today }: LeaseShowProps) {
                         </div>
                         <div>
                             <dt className="text-slate-500 dark:text-slate-400">Monthly rent</dt>
-                            <dd className="mt-0.5 font-semibold">{taka(lease.agreed_monthly_rent)}</dd>
+                            <dd className="mt-0.5 font-semibold">{taka(lease.current_rent)}</dd>
+                            {Number(lease.agreed_monthly_rent) !== lease.current_rent && (
+                                <dd className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    {taka(lease.agreed_monthly_rent)} from {lease.renewals.at(-1)?.rent_from}
+                                </dd>
+                            )}
                         </div>
                         <div>
                             <dt className="text-slate-500 dark:text-slate-400">Status</dt>
                             <dd className="mt-0.5 font-semibold">{lease.status === 'active' ? 'Active' : 'Closed'}</dd>
                         </div>
                     </dl>
+                    {lease.renewals.length > 0 && (
+                        <div className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                            <h3 className="font-semibold text-slate-900 dark:text-white">Renewals</h3>
+                            <ul className="mt-2 space-y-1.5">
+                                {lease.renewals.map((renewal) => (
+                                    <li key={renewal.id}>
+                                        {new Date(renewal.created_at).toLocaleDateString()}: end date {renewal.previous_end_date ?? 'open-ended'} to{' '}
+                                        {renewal.end_date ?? 'open-ended'}, rent {taka(renewal.previous_rent)} to {taka(renewal.monthly_rent)} from{' '}
+                                        {renewal.rent_from}
+                                        {renewal.renewed_by && `, by ${renewal.renewed_by.name}`}
+                                        {renewal.notes && ` (${renewal.notes})`}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </AdminCard>
 
                 <AdminCard title="Advance / security deposit (এডভান্স)">
@@ -426,6 +477,15 @@ export default function LeaseShow({ lease, advance, today }: LeaseShowProps) {
                         </div>
                     </AdminCard>
                 )}
+
+                <DocumentsCard
+                    documents={lease.documents}
+                    options={documentOptions}
+                    baseUrl={`/admin/leases/${lease.id}/documents`}
+                    defaultCategory="agreement"
+                    editPermission="edit leases"
+                    deletePermission="delete leases"
+                />
             </div>
         </AdminLayout>
     );

@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+/** The log shows every change, so only admins see it until they grant it. */
+return new class extends Migration
+{
+    private const PERMISSIONS = ['view audit log'];
+
+    public function up(): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        foreach (self::PERMISSIONS as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        Role::where(['name' => 'admin', 'guard_name' => 'web'])->first()?->givePermissionTo(self::PERMISSIONS);
+    }
+
+    public function down(): void
+    {
+        Permission::whereIn('name', self::PERMISSIONS)->where('guard_name', 'web')->get()->each->delete();
+    }
+};

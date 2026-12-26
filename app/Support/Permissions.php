@@ -20,6 +20,7 @@ class Permissions
         'Property Maintenance' => ['view maintenances', 'create maintenances', 'edit maintenances', 'delete maintenances'],
         'Building Expenses' => ['view expenses', 'create expenses', 'edit expenses', 'delete expenses'],
         'Financial Reports' => ['view reports'],
+        'Audit Log' => ['view audit log'],
         'Tour Leads & Inquiries' => ['view contacts', 'edit contacts', 'delete contacts'],
         // Role and user management is reserved for the admin role itself (see routes/web.php).
         self::ACCESS_CONTROL_GROUP => ['view roles', 'manage roles', 'manage users'],
@@ -36,9 +37,9 @@ class Permissions
     {
         return match ($role) {
             'admin' => self::all(),
-            // Day-to-day operations, but no deletions, refunds, voiding or access control.
+            // Day-to-day operations, but no deletions, refunds, voiding, audit log or access control.
             'manager' => array_values(array_filter(
-                array_diff(self::all(), self::GROUPS[self::ACCESS_CONTROL_GROUP], ['refund advances', 'void payments']),
+                array_diff(self::all(), self::GROUPS[self::ACCESS_CONTROL_GROUP], ['refund advances', 'void payments', 'view audit log']),
                 fn (string $permission) => ! str_starts_with($permission, 'delete '),
             )),
             'tenant' => ['view flats', 'view invoices', 'view payments'],
