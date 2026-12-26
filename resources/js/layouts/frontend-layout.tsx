@@ -137,13 +137,13 @@ export default function FrontendLayout({ children }: Props) {
                         </button>
 
                         {auth?.user ? (
-                            <Link
+                            <a
                                 href={portalHome}
                                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-slate-700"
                             >
                                 <UserCheck className="h-4 w-4 text-emerald-400" />
                                 <span>{isTenant ? 'My Portal' : 'Portal Dashboard'}</span>
-                            </Link>
+                            </a>
                         ) : (
                             <a
                                 href="/my/login"
@@ -218,12 +218,12 @@ export default function FrontendLayout({ children }: Props) {
                             </button>
 
                             {auth?.user ? (
-                                <Link
+                                <a
                                     href={portalHome}
                                     className="w-full rounded-xl border border-slate-700 bg-slate-800 py-3 text-center text-xs font-semibold text-white"
                                 >
                                     {isTenant ? 'Go to My Portal' : 'Go to Portal Dashboard'}
-                                </Link>
+                                </a>
                             ) : (
                                 <a
                                     href="/my/login"

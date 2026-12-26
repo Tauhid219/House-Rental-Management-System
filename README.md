@@ -114,7 +114,7 @@ Open <http://localhost:8000>. The portal is at `/login`.
 
 Both use `DEMO_USER_PASSWORD`. If you leave it empty, the seeder generates a password and prints it once.
 
-Tenants have a portal of their own at `/my`, in Bangla. Staff turn it on from the tenants list (key icon), which shows a temporary password once. The tenant logs in with their mobile number and chooses their own password.
+Tenants have a portal of their own at `/my`, in Bangla. Staff turn it on from the tenants list (key icon), which shows a temporary password once. The tenant logs in with their mobile number and chooses their own password. The portal shows their own bills, payments, receipts, lease and notices, and can be added to a phone's home screen (on a live server this needs HTTPS).
 
 ## Tests and code style
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Notice;
 use App\Support\Permissions;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -39,10 +40,13 @@ class HandleInertiaRequests extends Middleware
     {
         // The tenant portal gets only what its pages show
         if ($request->is('my', 'my/*')) {
+            $tenant = $request->user()?->tenant;
+
             return array_merge(parent::share($request), [
                 'name' => config('app.name'),
-                'auth' => ['user' => $request->user() ? ['name' => $request->user()->tenant?->name] : null],
+                'auth' => ['user' => $request->user() ? ['name' => $tenant?->name] : null],
                 'flash' => ['success' => fn () => $request->session()->get('success')],
+                'unreadNotices' => fn () => $tenant ? Notice::unreadBy($tenant)->count() : 0,
             ]);
         }
 

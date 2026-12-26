@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\FlatController;
 use App\Http\Controllers\Admin\LeaseController;
 use App\Http\Controllers\Admin\MaintenanceController;
+use App\Http\Controllers\Admin\NoticeController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PortalAccessController;
 use App\Http\Controllers\Admin\RentInvoiceController;
@@ -135,6 +136,12 @@ Route::middleware(['auth', 'staff'])->group(function () {
 
         // Who changed what
         Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index')->middleware('permission:view audit log');
+
+        // Notices shown in the tenant portal
+        Route::resource('notices', NoticeController::class)->only(['index', 'store', 'destroy'])
+            ->middlewareFor('index', 'permission:view notices')
+            ->middlewareFor('store', 'permission:create notices')
+            ->middlewareFor('destroy', 'permission:delete notices');
 
         // Website Inquiries & Leads
         Route::get('contacts', [ContactInquiryController::class, 'index'])->name('contacts.index')->middleware('permission:view contacts');

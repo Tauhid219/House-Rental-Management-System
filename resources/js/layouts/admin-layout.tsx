@@ -21,6 +21,7 @@ import {
     LogOut,
     LucideIcon,
     Mail,
+    Megaphone,
     Menu,
     Receipt,
     ShieldCheck,
@@ -249,6 +250,13 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
         {
             category: 'COMMUNICATION',
             items: [
+                {
+                    title: 'Tenant Notices',
+                    url: '/admin/notices',
+                    permission: 'view notices',
+                    icon: Megaphone,
+                    isActive: currentUrl.startsWith('/admin/notices'),
+                },
                 {
                     title: 'Tour Inquiries / Leads',
                     url: '/admin/contacts',

@@ -6,6 +6,7 @@ use App\Models\Expense;
 use App\Models\Flat;
 use App\Models\Lease;
 use App\Models\Maintenance;
+use App\Models\Notice;
 use App\Models\Payment;
 use App\Models\RentInvoice;
 use App\Models\Tenant;
@@ -53,8 +54,10 @@ function createPortalRecords(): array
     $expense = Expense::create(['expense_type' => 'direct', 'category' => 'others', 'title' => 'Dish', 'amount' => 1, 'expense_date' => '2026-09-05']);
     $contact = Contact::create(['name' => 'Lead', 'email' => 'lead@example.com', 'phone' => '017', 'status' => 'new']);
 
+    $notice = Notice::create(['title' => 'Water', 'body' => 'Off']);
+
     return [
-        '{flat}' => $flat->id, '{tenant}' => $tenant->id, '{lease}' => $lease->id, '{invoice}' => $invoice->id,
+        '{notice}' => $notice->id, '{flat}' => $flat->id, '{tenant}' => $tenant->id, '{lease}' => $lease->id, '{invoice}' => $invoice->id,
         '{payment}' => $payment->id, '{advance}' => $advance->id, '{maintenance}' => $maintenance->id,
         '{expense}' => $expense->id, '{contact}' => $contact->id,
     ];
@@ -121,6 +124,9 @@ test('a portal action is refused without its permission and allowed with it', fu
     ['GET', '/admin/reports/collection', 'view reports'],
     ['GET', '/admin/reports/dues', 'view reports'],
     ['GET', '/admin/reports/income-expense', 'view reports'],
+    ['GET', '/admin/notices', 'view notices'],
+    ['POST', '/admin/notices', 'create notices'],
+    ['DELETE', '/admin/notices/{notice}', 'delete notices'],
     ['GET', '/admin/contacts', 'view contacts'],
     ['PATCH', '/admin/contacts/{contact}/status', 'edit contacts'],
     ['DELETE', '/admin/contacts/{contact}', 'delete contacts'],

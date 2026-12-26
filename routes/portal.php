@@ -3,6 +3,7 @@
 use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\BillController;
 use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\NoticeController;
 use App\Http\Controllers\Portal\PasswordController;
 use App\Http\Controllers\Portal\PaymentController;
 use App\Http\Controllers\Portal\SessionController;
@@ -28,6 +29,7 @@ Route::prefix('my')->name('portal.')->group(function () {
             Route::get('account', AccountController::class)->name('account');
             Route::get('bills', [BillController::class, 'index'])->name('bills.index');
             Route::get('bills/{invoice}', [BillController::class, 'show'])->name('bills.show')->whereNumber('invoice');
+            Route::get('notices', NoticeController::class)->name('notices.index');
             Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
             Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show')->whereNumber('payment');
             Route::get('advances/{advance}', [PaymentController::class, 'showAdvance'])->name('advances.show')->whereNumber('advance');

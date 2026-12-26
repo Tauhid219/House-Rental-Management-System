@@ -3,6 +3,8 @@ const digits = (text: string) => text.replace(/\d/g, (digit) => '০১২৩৪
 const amount = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 
+export const number = (value: number) => digits(amount.format(value));
+
 export const money = (value: number) => `${value < 0 ? '- ' : ''}৳ ${digits(amount.format(Math.abs(value)))}`;
 
 export const monthName = (month: string) => `${MONTHS[Number(month.slice(5, 7)) - 1]} ${digits(month.slice(0, 4))}`;

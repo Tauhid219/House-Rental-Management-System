@@ -21,6 +21,7 @@ class Permissions
         'Building Expenses' => ['view expenses', 'create expenses', 'edit expenses', 'delete expenses'],
         'Financial Reports' => ['view reports'],
         'Audit Log' => ['view audit log'],
+        'Tenant Notices' => ['view notices', 'create notices', 'delete notices'],
         'Tour Leads & Inquiries' => ['view contacts', 'edit contacts', 'delete contacts'],
         // Role and user management is reserved for the admin role itself (see routes/web.php).
         self::ACCESS_CONTROL_GROUP => ['view roles', 'manage roles', 'manage users'],

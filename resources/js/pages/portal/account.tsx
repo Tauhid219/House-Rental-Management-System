@@ -40,6 +40,13 @@ export default function PortalAccount({ leases }: { leases: LeaseItem[] }) {
                 ))}
             </div>
 
+            <section className="mt-6 text-sm text-slate-600 dark:text-slate-300 [@media(display-mode:standalone)]:hidden">
+                <h2 className="font-semibold text-slate-900 dark:text-slate-100">ফোনে অ্যাপের মতো রাখুন</h2>
+                <p className="mt-1">
+                    Android-এ Chrome-এর মেনু (⋮) থেকে "Add to Home screen" বাছুন। iPhone-এ Safari-র Share বোতাম থেকে "Add to Home Screen" বাছুন।
+                </p>
+            </section>
+
             <div className="mt-6 grid gap-3">
                 <Link href="/my/password" className="rounded-lg border border-slate-400 py-3 text-center font-semibold dark:border-slate-600">
                     পাসওয়ার্ড বদলান

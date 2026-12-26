@@ -1,5 +1,6 @@
+import { number } from '@/lib/bangla';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, CreditCard, FileText, House, UserRound } from 'lucide-react';
+import { ArrowLeft, Bell, CreditCard, FileText, House, UserRound } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 interface PortalLayoutProps {
@@ -13,6 +14,7 @@ interface PortalLayoutProps {
 interface PortalSharedProps {
     auth: { user: { name: string } | null };
     flash: { success: string | null };
+    unreadNotices: number;
     [key: string]: unknown;
 }
 
@@ -20,13 +22,14 @@ const TABS = [
     { href: '/my', label: 'হোম', icon: House },
     { href: '/my/bills', label: 'বিল', icon: FileText },
     { href: '/my/payments', label: 'পেমেন্ট', icon: CreditCard },
+    { href: '/my/notices', label: 'নোটিশ', icon: Bell },
     { href: '/my/account', label: 'অ্যাকাউন্ট', icon: UserRound },
 ];
 
 /** The tenant portal, made for a phone first. */
 export default function PortalLayout({ title, children, back, navigation = true }: PortalLayoutProps) {
     const { props, url } = usePage<PortalSharedProps>();
-    const { auth, flash } = props;
+    const { auth, flash, unreadNotices } = props;
     const path = url.split('?')[0];
     const isCurrent = (href: string) => path === href || (href !== '/my' && path.startsWith(`${href}/`));
 
@@ -84,7 +87,15 @@ export default function PortalLayout({ title, children, back, navigation = true 
                                     aria-current={isCurrent(href) ? 'page' : undefined}
                                     className="flex flex-col items-center gap-1 py-2.5 text-xs text-slate-600 aria-[current=page]:font-bold aria-[current=page]:text-blue-700 dark:text-slate-300 dark:aria-[current=page]:text-blue-400"
                                 >
-                                    <Icon size={20} aria-hidden />
+                                    <span className="relative">
+                                        <Icon size={20} aria-hidden />
+                                        {href === '/my/notices' && unreadNotices > 0 && (
+                                            <span className="absolute -top-1.5 left-3 min-w-4.5 rounded-full bg-rose-600 px-1 text-center text-[11px] leading-4.5 font-bold text-white">
+                                                <span className="sr-only">না-পড়া </span>
+                                                {number(unreadNotices)}
+                                            </span>
+                                        )}
+                                    </span>
                                     {label}
                                 </Link>
                             </li>
