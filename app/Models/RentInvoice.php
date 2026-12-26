@@ -94,6 +94,18 @@ class RentInvoice extends Model
         };
     }
 
+    /** The start of every invoice number of a billing month (Y-m), e.g. INV-202610- */
+    public static function numberPrefix(string $billingMonth): string
+    {
+        return 'INV-'.str_replace('-', '', $billingMonth).'-';
+    }
+
+    /** Rent is due on the 7th of its billing month (Y-m). */
+    public static function defaultDueDate(string $billingMonth): string
+    {
+        return $billingMonth.'-07';
+    }
+
     public function lease(): BelongsTo
     {
         return $this->belongsTo(Lease::class);

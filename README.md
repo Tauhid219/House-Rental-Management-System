@@ -36,7 +36,7 @@ A web application for running a residential rental building in Bangladesh. It co
 
 **Billing**
 - Monthly invoices covering rent, water, service charge, gas, electricity, internet, guard bill, discounts and advance adjustment
-- One-click invoice generation for every active lease
+- Invoices for every active lease created automatically on the 1st of the month, or with one click
 - Side-by-side tenant and office copies on one A4 page, with the total written in words
 - Full or partial payments by cash, bank, bKash or Nagad (recorded manually), with printable receipts
 - Advance payment receipts that record the flat's meter numbers
@@ -144,6 +144,14 @@ php artisan optimize
 
 PHP's `upload_max_filesize` and `post_max_size` must be at least 5 MB and 6 MB for the full document size; the upload form shows the limit in effect.
 
+Rent invoices for the month are created on the 1st at 06:00 by Laravel's scheduler, which needs one cron entry on the server:
+
+```cron
+* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Locally, keep `php artisan schedule:work` running instead. If the server was down at that time, use **Batch Generate Monthly Invoices** on the invoices page. Leases with billed (postpaid) gas or electricity are skipped, because they need a meter reading; the page names those flats, and the scheduled run writes them to the log.
+
 Compiled assets are committed in `public/build`, so shared hosting such as cPanel does not need Node.js. Run `npm run build` and commit the result after changing the frontend.
 
 ### Upgrading
@@ -156,11 +164,11 @@ Dates use the `Asia/Dhaka` time zone unless `APP_TIMEZONE` in `.env` says otherw
 
 ```text
 app/
-├── Console/Commands/      admin:create
+├── Console/Commands/      admin:create, invoices:generate-monthly
 ├── Http/Controllers/      Admin portal, public site, authentication
 ├── Http/Requests/         Validation rules
 ├── Models/                Flat, Tenant, Lease, RentInvoice, Payment, ...
-└── Support/               Permission catalogue, document numbering
+└── Support/               Permission catalogue, document numbering, monthly billing
 database/                  Migrations, factories and seeders
 resources/js/
 ├── components/            Shared UI

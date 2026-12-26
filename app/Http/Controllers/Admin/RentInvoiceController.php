@@ -8,7 +8,7 @@ use App\Http\Requests\Admin\StoreRentInvoiceRequest;
 use App\Models\Lease;
 use App\Models\RentInvoice;
 use App\Support\DocumentNumber;
-use Carbon\Carbon;
+use App\Support\MonthlyBilling;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -83,12 +83,11 @@ class RentInvoiceController extends Controller
             ->each(fn (Lease $lease) => $lease->setAttribute('advance_balance', $lease->advanceBalance()));
 
         $currentMonth = now()->format('Y-m');
-        $seventhDueDate = Carbon::createFromFormat('!Y-m', $currentMonth)->startOfMonth()->addDays(6)->toDateString(); // 7th of month
 
         return Inertia::render('admin/invoices/create', [
             'activeLeases' => $activeLeases,
             'defaultBillingMonth' => $currentMonth,
-            'defaultDueDate' => $seventhDueDate,
+            'defaultDueDate' => RentInvoice::defaultDueDate($currentMonth),
         ]);
     }
 
@@ -152,7 +151,7 @@ class RentInvoiceController extends Controller
             'discount' => $discount,
             'total_payable' => $totalPayable,
             'paid_amount' => 0.00,
-            'due_date' => $data['due_date'] ?? Carbon::createFromFormat('!Y-m', $data['billing_month'])->startOfMonth()->addDays(6)->toDateString(),
+            'due_date' => $data['due_date'] ?? RentInvoice::defaultDueDate($data['billing_month']),
             'status' => RentInvoice::statusFor($totalPayable, 0),
         ];
 
@@ -162,7 +161,7 @@ class RentInvoiceController extends Controller
                     $this->ensureAdvanceAvailable($lease->id, $advance, 'advance_adjustment');
                 }
 
-                $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', self::invoicePrefix($data['billing_month']), 4);
+                $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', RentInvoice::numberPrefix($data['billing_month']), 4);
                 RentInvoice::create(['invoice_no' => $invoiceNo] + $attributes);
 
                 return $invoiceNo;
@@ -179,87 +178,30 @@ class RentInvoiceController extends Controller
     {
         $data = $request->validated();
         $billingMonth = $data['billing_month'];
-        $dueDate = $data['due_date'];
-        $overrideService = isset($data['service_charge'])
-            ? (float) $data['service_charge']
-            : (isset($data['utility_charges']) ? (float) $data['utility_charges'] : null);
-        $other = (float) ($data['other_charges'] ?? 0);
+        $serviceCharge = $data['service_charge'] ?? $data['utility_charges'] ?? null;
 
-        $activeLeases = Lease::where('status', 'active')->with(['tenant', 'flat', 'renewals'])->get();
-
-        if ($activeLeases->isEmpty()) {
+        if (Lease::active()->doesntExist()) {
             return back()->with('error', 'No active leases found to generate rent invoices.');
         }
 
-        $createdCount = 0;
-
-        DB::transaction(function () use (
-            $activeLeases,
+        $result = MonthlyBilling::generate(
             $billingMonth,
-            $dueDate,
-            $overrideService,
-            $other,
-            &$createdCount
-        ) {
-            foreach ($activeLeases as $lease) {
-                // Duplicate invoice prevention
-                $exists = RentInvoice::where('lease_id', $lease->id)
-                    ->where('billing_month', $billingMonth)
-                    ->exists();
+            $data['due_date'],
+            $serviceCharge === null ? null : (float) $serviceCharge,
+            (float) ($data['other_charges'] ?? 0),
+        );
 
-                if ($exists) {
-                    continue;
-                }
+        $byHand = $result['metered'] === []
+            ? ''
+            : ' Create these by hand, with the meter reading: Flat '.implode(', ', $result['metered']).'.';
 
-                $invoiceNo = DocumentNumber::next(RentInvoice::class, 'invoice_no', self::invoicePrefix($billingMonth), 4);
-
-                $rent = $lease->rentFor($billingMonth);
-                $water = (float) ($lease->default_water_bill ?? 0.00);
-                $service = $overrideService !== null ? $overrideService : (float) ($lease->default_service_charge ?? 3500.00);
-                $gasType = $lease->default_gas_type ?? 'prepaid';
-                $electricityType = $lease->default_electricity_type ?? 'prepaid';
-                $internet = (float) ($lease->default_internet_bill ?? 0.00);
-                $guard = (float) ($lease->default_guard_bill ?? 0.00);
-
-                $totalUtility = $water + $service + $internet + $guard;
-                $totalPayable = $rent + $totalUtility + $other;
-
-                RentInvoice::create([
-                    'invoice_no' => $invoiceNo,
-                    'lease_id' => $lease->id,
-                    'tenant_id' => $lease->tenant_id,
-                    'billing_month' => $billingMonth,
-                    'rent_amount' => $rent,
-                    'water_bill' => $water,
-                    'service_charge' => $service,
-                    'gas_bill' => 0.00,
-                    'gas_type' => $gasType,
-                    'electricity_bill' => 0.00,
-                    'electricity_type' => $electricityType,
-                    'internet_bill' => $internet,
-                    'guard_bill' => $guard,
-                    'utility_charges' => $totalUtility,
-                    'other_charges' => $other,
-                    'other_charges_description' => null,
-                    'advance_adjustment' => 0.00,
-                    'discount' => 0.00,
-                    'total_payable' => $totalPayable,
-                    'paid_amount' => 0.00,
-                    'due_date' => $dueDate,
-                    'status' => RentInvoice::statusFor($totalPayable, 0),
-                ]);
-
-                $createdCount++;
-            }
-        });
-
-        if ($createdCount === 0) {
-            return back()->with('error', "All active leases already have invoices generated for {$billingMonth}.");
+        if ($result['created'] === 0) {
+            return back()->with('error', "No new invoices to generate for {$billingMonth}.{$byHand}");
         }
 
         return redirect()->route('admin.invoices.index')->with(
             'success',
-            "Generated {$createdCount} new rent invoices for {$billingMonth} successfully."
+            "Generated {$result['created']} new rent invoices for {$billingMonth} successfully.{$byHand}"
         );
     }
 
@@ -333,10 +275,5 @@ class RentInvoiceController extends Controller
         $invoice->delete();
 
         return redirect()->route('admin.invoices.index')->with('success', "Invoice {$no} deleted successfully.");
-    }
-
-    private static function invoicePrefix(string $billingMonth): string
-    {
-        return 'INV-'.str_replace('-', '', $billingMonth).'-';
     }
 }

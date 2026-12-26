@@ -315,13 +315,11 @@ test('utility defaults chosen on the lease form are used by batch billing', func
     $this->post('/admin/leases', [
         'tenant_id' => $tenant->id, 'flat_id' => $flat->id, 'start_date' => '2026-09-01', 'agreed_monthly_rent' => 16000,
         'status' => 'active', 'default_water_bill' => 1100, 'default_service_charge' => 2000,
-        'default_internet_bill' => 500, 'default_guard_bill' => 300, 'default_gas_type' => 'billed', 'default_electricity_type' => 'prepaid',
+        'default_internet_bill' => 500, 'default_guard_bill' => 300, 'default_gas_type' => 'prepaid', 'default_electricity_type' => 'prepaid',
     ])->assertSessionHasNoErrors();
     $this->post('/admin/invoices/batch', ['billing_month' => '2026-09', 'due_date' => '2026-09-07']);
 
-    $invoice = RentInvoice::sole();
-    expect((float) $invoice->total_payable)->toBe(19900.0)
-        ->and($invoice->gas_type)->toBe('billed');
+    expect((float) RentInvoice::sole()->total_payable)->toBe(19900.0);
 });
 
 /*
