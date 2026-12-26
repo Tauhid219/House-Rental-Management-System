@@ -65,8 +65,15 @@ test('only pdf and image files within the size limit are accepted', function (st
     ['page.html', 'text/html', 5],
     ['shell.php', 'application/x-php', 5],
     ['logo.svg', 'image/svg+xml', 5],
-    ['huge.pdf', 'application/pdf', 5121],
+    ['huge.pdf', 'application/pdf', 2049],
+    ['huge.jpg', 'image/jpeg', 2049],
 ]);
+
+test('a file of exactly 2 MB is accepted', function () {
+    upload('/admin/tenants/'.advanceLease()->tenant_id.'/documents', 'scan.pdf', 'application/pdf', 2048)->assertSessionHasNoErrors();
+
+    expect(Document::count())->toBe(1);
+});
 
 test('a manager can add and open documents but not delete them; guests and tenants see nothing', function () {
     $lease = advanceLease();

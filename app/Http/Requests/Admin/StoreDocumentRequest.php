@@ -9,7 +9,8 @@ use Illuminate\Validation\Rule;
 
 class StoreDocumentRequest extends FormRequest
 {
-    private const MAX_KILOBYTES = 5120;
+    /** PHP's default upload limit. The form shrinks photos before sending them, so this mostly concerns PDFs. */
+    private const MAX_KILOBYTES = 2048;
 
     public function authorize(): bool
     {

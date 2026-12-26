@@ -32,7 +32,7 @@ A web application for running a residential rental building in Bangladesh. It co
 - Tenant profiles with family members, workplace and emergency contact
 - Leases with their own default monthly charges, and a guard against two active leases on one flat
 - Lease editing and renewal. A renewal keeps the advance and unpaid bills, and applies a new rent from the month you choose
-- Private document storage for tenants and leases: NID scans, photos, agreements and police forms (PDF or image, up to 5 MB)
+- Private document storage for tenants and leases: NID scans, photos, agreements and police forms (PDF or image, up to 2 MB; large photos are shrunk in the browser before upload)
 
 **Billing**
 - Monthly invoices covering rent, water, service charge, gas, electricity, internet, guard bill, discounts and advance adjustment
@@ -142,7 +142,7 @@ php artisan optimize
 
 `admin:create` asks for the first administrator's name, email and password. Demo accounts and demo data are never created in production.
 
-PHP's `upload_max_filesize` and `post_max_size` must be at least 5 MB and 6 MB for the full document size; the upload form shows the limit in effect.
+Tenant and lease documents may be up to 2 MB, which PHP's default `upload_max_filesize` allows. Expense vouchers may be up to 5 MB, which needs `upload_max_filesize` of 5 MB and `post_max_size` of 6 MB.
 
 Rent invoices for the month are created on the 1st at 06:00 by Laravel's scheduler, which needs one cron entry on the server:
 

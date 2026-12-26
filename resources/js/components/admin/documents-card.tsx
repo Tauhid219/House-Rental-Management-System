@@ -1,8 +1,9 @@
 import AdminCard from '@/components/admin/admin-card';
 import Can from '@/components/can';
+import { shrinkImage } from '@/lib/shrink-image';
 import { router, useForm } from '@inertiajs/react';
 import { FileText, Trash2, Upload } from 'lucide-react';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 
 export interface DocumentItem {
     id: number;
@@ -35,10 +36,34 @@ const fileSize = (bytes: number) => (bytes >= 1048576 ? `${(bytes / 1048576).toF
 
 export default function DocumentsCard({ documents, options, baseUrl, defaultCategory, editPermission, deletePermission }: DocumentsCardProps) {
     const fileInput = useRef<HTMLInputElement>(null);
-    const { data, setData, post, processing, errors, reset } = useForm<{ category: string; file: File | null }>({
+    const selection = useRef(0);
+    const [preparing, setPreparing] = useState(false);
+    const { data, setData, post, processing, errors, reset, setError, clearErrors } = useForm<{ category: string; file: File | null }>({
         category: defaultCategory,
         file: null,
     });
+
+    const handleFileChange = async (chosen: File | null) => {
+        const current = ++selection.current;
+        clearErrors('file');
+        setData('file', null);
+        setPreparing(chosen !== null);
+        if (!chosen) {
+            return;
+        }
+
+        const file = await shrinkImage(chosen);
+        if (current !== selection.current) {
+            return; // another file was chosen meanwhile
+        }
+
+        setPreparing(false);
+        if (file.size > options.max_mb * 1048576) {
+            setError('file', `This file is ${fileSize(file.size)}. The limit is ${options.max_mb} MB.`);
+            return;
+        }
+        setData('file', file);
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -132,11 +157,18 @@ export default function DocumentsCard({ documents, options, baseUrl, defaultCate
                             ref={fileInput}
                             type="file"
                             accept=".pdf,.jpg,.jpeg,.png,.webp"
-                            onChange={(e) => setData('file', e.target.files?.[0] ?? null)}
+                            onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
                             className={inputClass}
                             required
                         />
-                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">PDF, JPG, PNG or WebP, up to {options.max_mb} MB</p>
+                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                            PDF, JPG, PNG or WebP, up to {options.max_mb} MB. Large photos are made smaller automatically.
+                        </p>
+                        {(preparing || data.file) && (
+                            <p role="status" className="mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                                {preparing ? 'Preparing the file...' : data.file && `Ready to upload: ${fileSize(data.file.size)}`}
+                            </p>
+                        )}
                         {errors.file && <p className="mt-1 text-[11px] text-rose-600">{errors.file}</p>}
                     </div>
                     <button
