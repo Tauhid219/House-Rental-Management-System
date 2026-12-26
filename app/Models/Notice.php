@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** A message to one tenant, or to everyone when tenant_id is null. */
 class Notice extends Model
@@ -31,7 +32,16 @@ class Notice extends Model
         return $this->belongsToMany(Tenant::class, 'notice_reads')->withPivot('read_at');
     }
 
-    /** Notices to everyone reach current tenants, from the day they were registered. */
+    /** Set when the notice was sent automatically. */
+    public function reminder(): HasOne
+    {
+        return $this->hasOne(Reminder::class);
+    }
+
+    /**
+     * Notices to everyone reach current tenants, from the day they were registered. Reminders
+     * that no longer apply are left out.
+     */
     public function scopeVisibleTo(Builder $query, Tenant $tenant): Builder
     {
         return $query->where(function (Builder $query) use ($tenant) {
@@ -42,7 +52,9 @@ class Notice extends Model
                     ->whereNull('tenant_id')
                     ->when($tenant->created_at, fn (Builder $query, $since) => $query->where('created_at', '>=', $since->copy()->startOfDay())));
             }
-        });
+        })->where(fn (Builder $query) => $query
+            ->whereDoesntHave('reminder')
+            ->orWhereHas('reminder', fn (Builder $query) => $query->current()));
     }
 
     public function scopeUnreadBy(Builder $query, Tenant $tenant): Builder

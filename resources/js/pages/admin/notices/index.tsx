@@ -12,11 +12,13 @@ interface NoticeItem {
     body: string;
     created_at: string;
     reads_count: number;
+    still_shown: boolean; // reminders only
     tenant: { name: string } | null;
     created_by: { name: string } | null;
 }
 
 interface NoticesProps {
+    tab: 'written' | 'reminders';
     notices: {
         data: NoticeItem[];
         links: { url: string | null; label: string; active: boolean }[];
@@ -30,12 +32,17 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Tenant Notices', href: '/admin/notices' },
 ];
 
+const TABS = [
+    { key: 'written', label: 'Written notices', href: '/admin/notices' },
+    { key: 'reminders', label: 'Automatic reminders', href: '/admin/notices?tab=reminders' },
+];
+
 const inputClass =
     'w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white';
 const labelClass = 'mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300';
 const errorClass = 'mt-1 text-xs text-rose-600 dark:text-rose-400';
 
-export default function NoticeIndex({ notices, tenants }: NoticesProps) {
+export default function NoticeIndex({ tab, notices, tenants }: NoticesProps) {
     const { data, setData, post, processing, errors, reset } = useForm({ tenant_id: '', title: '', body: '' });
 
     const submit = (e: FormEvent) => {
@@ -122,9 +129,36 @@ export default function NoticeIndex({ notices, tenants }: NoticesProps) {
                     </AdminCard>
                 </Can>
 
-                <AdminCard title="Sent notices">
+                <nav aria-label="Kinds of notices" className="flex gap-1 border-b border-slate-200 dark:border-slate-800">
+                    {TABS.map(({ key, label, href }) => (
+                        <Link
+                            key={key}
+                            href={href}
+                            preserveScroll
+                            preserveState
+                            aria-current={tab === key ? 'page' : undefined}
+                            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${
+                                tab === key
+                                    ? 'border-blue-600 text-blue-700 dark:text-blue-400'
+                                    : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                            }`}
+                        >
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
+
+                <AdminCard title={tab === 'reminders' ? 'Automatic reminders' : 'Sent notices'}>
+                    {tab === 'reminders' && (
+                        <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+                            Sent daily at 10:00 to tenants with portal access: unpaid bills 2 days before and 3 and 10 days after the due date, and
+                            leases 60 and 30 days before they end.
+                        </p>
+                    )}
                     {notices.data.length === 0 ? (
-                        <p className="text-sm text-slate-500 dark:text-slate-400">No notices yet.</p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            {tab === 'reminders' ? 'No reminders sent yet.' : 'No notices yet.'}
+                        </p>
                     ) : (
                         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                             {notices.data.map((notice) => (
@@ -136,6 +170,7 @@ export default function NoticeIndex({ notices, tenants }: NoticesProps) {
                                             {new Date(notice.created_at).toLocaleDateString('en-GB')}
                                             {notice.created_by && `, by ${notice.created_by.name}`}.{' '}
                                             {notice.tenant ? (notice.reads_count > 0 ? 'Read.' : 'Not read yet.') : `Read by ${notice.reads_count}.`}
+                                            {tab === 'reminders' && !notice.still_shown && ' No longer shown to the tenant.'}
                                         </p>
                                         <p className="mt-2 break-words whitespace-pre-line">{notice.body}</p>
                                     </div>

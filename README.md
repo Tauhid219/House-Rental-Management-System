@@ -37,6 +37,7 @@ A web application for running a residential rental building in Bangladesh. It co
 **Billing**
 - Monthly invoices covering rent, water, service charge, gas, electricity, internet, guard bill, discounts and advance adjustment
 - Invoices for every active lease created automatically on the 1st of the month, or with one click
+- Automatic reminders in the tenant portal about unpaid bills and ending leases
 - Side-by-side tenant and office copies on one A4 page, with the total written in words
 - Full or partial payments by cash, bank, bKash or Nagad (recorded manually), with printable receipts
 - Advance payment receipts that record the flat's meter numbers
@@ -154,6 +155,8 @@ Rent invoices for the month are created on the 1st at 06:00 by Laravel's schedul
 
 Locally, keep `php artisan schedule:work` running instead. If the server was down at that time, use **Batch Generate Monthly Invoices** on the invoices page. Leases with billed (postpaid) gas or electricity are skipped, because they need a meter reading; the page names those flats, and the scheduled run writes them to the log.
 
+The same cron entry sends reminders at 10:00 every day to tenants whose portal access is on: about an unpaid bill 2 days before its due date and 3 and 10 days after it, and about a lease 60 and 30 days before it ends. They appear among the notices in the tenant portal and disappear once the bill is paid or the lease is renewed. A day the server was down is made up for on the next run.
+
 Compiled assets are committed in `public/build`, so shared hosting such as cPanel does not need Node.js. Run `npm run build` and commit the result after changing the frontend.
 
 ### Upgrading
@@ -166,11 +169,11 @@ Dates use the `Asia/Dhaka` time zone unless `APP_TIMEZONE` in `.env` says otherw
 
 ```text
 app/
-├── Console/Commands/      admin:create, invoices:generate-monthly
+├── Console/Commands/      admin:create, invoices:generate-monthly, reminders:send
 ├── Http/Controllers/      Admin portal, public site, authentication
 ├── Http/Requests/         Validation rules
 ├── Models/                Flat, Tenant, Lease, RentInvoice, Payment, ...
-└── Support/               Permission catalogue, document numbering, monthly billing
+└── Support/               Permission catalogue, document numbering, monthly billing, reminders
 database/                  Migrations, factories and seeders
 resources/js/
 ├── components/            Shared UI
@@ -191,10 +194,10 @@ This repository is public. Do not commit tenant names, phone numbers, national I
 ## Known limitations
 
 - Payments are recorded by hand; there is no online payment gateway.
-- Tenants have no portal of their own, and no SMS or email reminders are sent.
+- Reminders appear only in the tenant portal; no SMS, email or phone notifications are sent.
 - The building name and address are written in the code and support a single building.
 
-Next: automatic monthly billing and reminders.
+Next: phone notifications for tenants.
 
 ## License
 

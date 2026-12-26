@@ -127,4 +127,10 @@ class Lease extends Model
     {
         return $query->where('status', 'active');
     }
+
+    /** Active leases that end within this many days, or whose end has already passed. */
+    public function scopeEndingWithin($query, int $days)
+    {
+        return $query->active()->whereDate('end_date', '<=', today()->addDays($days)->toDateString());
+    }
 }

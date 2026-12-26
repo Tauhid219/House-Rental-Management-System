@@ -5,7 +5,7 @@ import { useCan } from '@/hooks/use-can';
 import AdminLayout from '@/layouts/admin-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Building2, Clock, ExternalLink, Key, Layers, Mail, PlusCircle, Users } from 'lucide-react';
+import { Building2, CalendarClock, Clock, ExternalLink, Key, Layers, Mail, PlusCircle, Users } from 'lucide-react';
 
 interface LeaseItem {
     id: number;
@@ -20,6 +20,14 @@ interface LeaseItem {
     start_date: string;
     current_rent: number;
     status: 'active' | 'closed';
+}
+
+interface EndingLease {
+    id: number;
+    flat: string;
+    tenant: string;
+    end_date: string;
+    days_left: number; // negative once the end has passed
 }
 
 interface ContactItem {
@@ -55,6 +63,7 @@ interface DashboardProps {
         occupancy_rate: number;
     };
     recentLeases: LeaseItem[];
+    endingLeases: EndingLease[];
     recentContacts: ContactItem[];
     flatsByFloor: FloorStat[];
 }
@@ -66,7 +75,13 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Dashboard({ stats, recentLeases, recentContacts, flatsByFloor }: DashboardProps) {
+const daysLeft = (days: number) => {
+    if (days === 0) return 'Ends today';
+    const count = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}`;
+    return days < 0 ? `Ended ${count} ago` : `${count} left`;
+};
+
+export default function Dashboard({ stats, recentLeases, endingLeases, recentContacts, flatsByFloor }: DashboardProps) {
     const can = useCan();
 
     return (
@@ -311,6 +326,53 @@ export default function Dashboard({ stats, recentLeases, recentContacts, flatsBy
 
                 {/* Right 1 Col: Latest Website Inquiries / Leads */}
                 <div className="space-y-6">
+                    <Can permission="view leases">
+                        <AdminCard
+                            title={
+                                <div className="flex items-center gap-2">
+                                    <CalendarClock size={18} className="text-amber-600" />
+                                    <span>Leases ending soon</span>
+                                </div>
+                            }
+                            variant="warning"
+                            noPadding
+                        >
+                            {endingLeases.length === 0 ? (
+                                <p className="p-5 text-xs text-slate-500 dark:text-slate-400">No active lease ends within 60 days.</p>
+                            ) : (
+                                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    {endingLeases.map((lease) => (
+                                        <li key={lease.id}>
+                                            <Link
+                                                href={`/admin/leases/${lease.id}`}
+                                                className="flex items-start justify-between gap-3 p-4 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/30"
+                                            >
+                                                <span className="min-w-0">
+                                                    <span className="block font-bold text-slate-900 dark:text-slate-100">Flat {lease.flat}</span>
+                                                    <span className="block break-words text-slate-600 dark:text-slate-300">{lease.tenant}</span>
+                                                </span>
+                                                <span className="shrink-0 text-right">
+                                                    <span
+                                                        className={`block font-bold ${
+                                                            lease.days_left < 0
+                                                                ? 'text-rose-700 dark:text-rose-400'
+                                                                : 'text-slate-900 dark:text-slate-100'
+                                                        }`}
+                                                    >
+                                                        {daysLeft(lease.days_left)}
+                                                    </span>
+                                                    <span className="block text-slate-600 dark:text-slate-300">
+                                                        {new Date(lease.end_date).toLocaleDateString('en-GB')}
+                                                    </span>
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </AdminCard>
+                    </Can>
+
                     <Can permission="view contacts">
                         <AdminCard
                             title={

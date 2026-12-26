@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 // Once a month, not daily: a daily run would bring back invoices that staff deleted on purpose
 Schedule::command('invoices:generate-monthly')->monthlyOn(1, '06:00')->withoutOverlapping();
+
+Schedule::command('reminders:send')->dailyAt('10:00')->withoutOverlapping();

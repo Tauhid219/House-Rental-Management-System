@@ -144,3 +144,25 @@ test('portal pages offer the portal app and other pages the admin app', function
         expect("{$width}x{$height}")->toBe($icon['sizes']);
     }
 });
+
+test('automatic reminders have their own tab and say whether the tenant still sees them', function () {
+    notice(null, ['title' => 'Written']);
+    $lease = $this->me->activeLease;
+    $lease->update(['end_date' => '2027-01-31']);
+    $this->artisan('reminders:send')->assertSuccessful();
+    $this->actingAs($this->admin);
+
+    $written = pageProps('/admin/notices');
+    expect($written['tab'])->toBe('written')
+        ->and(collect($written['notices']['data'])->pluck('title')->all())->toBe(['Written']);
+
+    $reminders = pageProps('/admin/notices?tab=reminders');
+    expect($reminders['tab'])->toBe('reminders')
+        ->and($reminders['notices']['data'])->toHaveCount(1)
+        ->and($reminders['notices']['data'][0]['still_shown'])->toBeTrue()
+        ->and($reminders['notices']['links'][1]['url'])->toContain('tab=reminders');
+
+    $lease->update(['status' => 'closed']);
+    expect(pageProps('/admin/notices?tab=reminders')['notices']['data'][0]['still_shown'])->toBeFalse()
+        ->and(pageProps('/admin/notices?tab=nonsense')['tab'])->toBe('written');
+});

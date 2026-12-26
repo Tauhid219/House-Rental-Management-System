@@ -45,6 +45,15 @@ class DashboardController extends Controller
             ->get()
             ->append('current_rent');
 
+        $endingLeases = Lease::endingWithin(60)->with(['tenant:id,name', 'flat:id,flat_number'])->orderBy('end_date')->get()
+            ->map(fn (Lease $lease) => [
+                'id' => $lease->id,
+                'flat' => $lease->flat->flat_number,
+                'tenant' => $lease->tenant->name,
+                'end_date' => $lease->end_date->toDateString(),
+                'days_left' => (int) today()->diffInDays($lease->end_date),
+            ]);
+
         $recentContacts = Contact::latest()
             ->take(5)
             ->get();
@@ -70,6 +79,7 @@ class DashboardController extends Controller
                 'occupancy_rate' => $totalFlats > 0 ? round(($occupiedFlats / $totalFlats) * 100, 1) : 0,
             ],
             'recentLeases' => $canLeases ? $recentLeases : [],
+            'endingLeases' => $canLeases ? $endingLeases : [],
             'recentContacts' => $canContacts ? $recentContacts : [],
             'flatsByFloor' => $flatsByFloor,
         ]);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Notice;
 use App\Models\Tenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,8 +15,18 @@ class NoticeController extends Controller
 {
     public function index(Request $request): Response
     {
+        $tab = $request->query('tab') === 'reminders' ? 'reminders' : 'written';
+        $notices = Notice::with(['tenant:id,name', 'createdBy:id,name'])
+            ->withCount('reads')
+            ->withExists(['reminder as still_shown' => fn (Builder $query) => $query->current()])
+            ->has('reminder', $tab === 'reminders' ? '>=' : '<', 1)
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
         return Inertia::render('admin/notices/index', [
-            'notices' => Notice::with(['tenant:id,name', 'createdBy:id,name'])->withCount('reads')->latest('id')->paginate(15),
+            'tab' => $tab,
+            'notices' => $notices,
             'tenants' => $request->user()->can('create notices') ? Tenant::orderBy('name')->get(['id', 'name', 'phone']) : [],
         ]);
     }
