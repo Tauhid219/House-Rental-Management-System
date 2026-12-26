@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Tenant extends Model
@@ -82,8 +83,9 @@ class Tenant extends Model
         return $this->hasMany(AdvanceInvoice::class);
     }
 
-    public function payments(): HasMany
+    /** A payment belongs to a tenant through its invoice. */
+    public function payments(): HasManyThrough
     {
-        return $this->hasMany(Payment::class, 'tenant_id');
+        return $this->hasManyThrough(Payment::class, RentInvoice::class, 'tenant_id', 'invoice_id');
     }
 }

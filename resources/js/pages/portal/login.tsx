@@ -12,7 +12,7 @@ export default function PortalLogin() {
     };
 
     return (
-        <PortalLayout title="ভাড়াটিয়া লগইন">
+        <PortalLayout title="ভাড়াটিয়া লগইন" navigation={false}>
             <h1 className="text-2xl font-bold">ভাড়াটিয়া লগইন</h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">নিজের বিল, পেমেন্ট ও নোটিশ দেখতে লগইন করুন।</p>
 

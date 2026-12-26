@@ -1,0 +1,58 @@
+import Details from '@/components/portal/details';
+import PortalLayout from '@/layouts/portal-layout';
+import { fullDate, money } from '@/lib/bangla';
+import { Link } from '@inertiajs/react';
+
+interface LeaseItem {
+    flat: string | null;
+    active: boolean;
+    start: string;
+    end: string | null;
+    rent: number;
+    advance: { received: number; adjusted: number; refunded: number; balance: number };
+}
+
+export default function PortalAccount({ leases }: { leases: LeaseItem[] }) {
+    return (
+        <PortalLayout title="অ্যাকাউন্ট">
+            <h1 className="mb-4 text-2xl font-bold">অ্যাকাউন্ট</h1>
+
+            {leases.length === 0 && <p className="text-slate-600 dark:text-slate-300">কোনো চুক্তির তথ্য নেই।</p>}
+            <div className="space-y-5">
+                {leases.map((lease) => (
+                    <section key={`${lease.flat}-${lease.start}`} className="rounded-lg bg-white px-4 py-3 dark:bg-slate-900">
+                        <h2 className="py-1 text-lg font-bold">
+                            ফ্ল্যাট {lease.flat}
+                            {!lease.active && <span className="text-sm font-normal text-slate-600 dark:text-slate-300"> (চুক্তি শেষ)</span>}
+                        </h2>
+                        <Details
+                            rows={[
+                                ['চুক্তি শুরু', fullDate(lease.start)],
+                                ['চুক্তির মেয়াদ শেষ', lease.end && fullDate(lease.end)],
+                                ['মাসিক ভাড়া', money(lease.rent)],
+                                ['এডভান্স জমা', money(lease.advance.received)],
+                                ['বিল থেকে কাটা', lease.advance.adjusted > 0 ? money(lease.advance.adjusted) : null],
+                                ['ফেরত দেওয়া', lease.advance.refunded > 0 ? money(lease.advance.refunded) : null],
+                                ['এডভান্সের বাকি', money(lease.advance.balance)],
+                            ]}
+                        />
+                    </section>
+                ))}
+            </div>
+
+            <div className="mt-6 grid gap-3">
+                <Link href="/my/password" className="rounded-lg border border-slate-400 py-3 text-center font-semibold dark:border-slate-600">
+                    পাসওয়ার্ড বদলান
+                </Link>
+                <Link
+                    href="/my/logout"
+                    method="post"
+                    as="button"
+                    className="rounded-lg border border-slate-400 py-3 text-center font-semibold dark:border-slate-600"
+                >
+                    বের হোন
+                </Link>
+            </div>
+        </PortalLayout>
+    );
+}

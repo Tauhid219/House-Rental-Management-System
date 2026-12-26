@@ -12,7 +12,7 @@ export default function PortalPassword({ firstTime }: { firstTime: boolean }) {
     };
 
     return (
-        <PortalLayout title="পাসওয়ার্ড বদলান">
+        <PortalLayout title="পাসওয়ার্ড বদলান" navigation={!firstTime}>
             <h1 className="text-2xl font-bold">{firstTime ? 'নিজের পাসওয়ার্ড দিন' : 'পাসওয়ার্ড বদলান'}</h1>
             {firstTime && (
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
@@ -62,7 +62,7 @@ export default function PortalPassword({ firstTime }: { firstTime: boolean }) {
             </form>
 
             {!firstTime && (
-                <Link href="/my" className="mt-6 inline-block py-2 text-sm font-semibold text-blue-700 underline dark:text-blue-400">
+                <Link href="/my/account" className="mt-6 inline-block py-2 text-sm font-semibold text-blue-700 underline dark:text-blue-400">
                     ফিরে যান
                 </Link>
             )}
