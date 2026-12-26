@@ -30,7 +30,7 @@ A web application for running a residential rental building in Bangladesh. It co
 **Property and tenants**
 - Flats with utility meter and card numbers. Occupancy status follows leases and open maintenance tickets automatically
 - Tenant profiles with family members, workplace and emergency contact
-- Leases, with a guard against two active leases on one flat
+- Leases with their own default monthly charges, and a guard against two active leases on one flat
 
 **Billing**
 - Monthly invoices covering rent, water, service charge, gas, electricity, internet, guard bill, discounts and advance adjustment
@@ -38,11 +38,13 @@ A web application for running a residential rental building in Bangladesh. It co
 - Side-by-side tenant and office copies on one A4 page, with the total written in words
 - Full or partial payments by cash, bank, bKash or Nagad (recorded manually), with printable receipts
 - Advance payment receipts that record the flat's meter numbers
+- Advance (security deposit) settlement per lease: use the balance on invoices, refund it, or both. An invoice or refund cannot take more than the balance
+- A mistaken payment or refund is voided with a reason instead of deleted, and the balance is corrected
 
 **Operations and reports**
 - Maintenance tickets with costs
 - Direct and indirect building expenses, with privately stored vouchers
-- Collection, outstanding dues, and income vs. expense reports
+- Collection, outstanding dues, and income vs. expense reports. An advance counts as income on the day it is used on a bill, not when it is received
 
 **Access control**
 - Every management route checks a permission; the interface hides what a user cannot do
@@ -105,7 +107,7 @@ Open <http://localhost:8000>. The portal is at `/login`.
 | Role | Email | Access |
 |---|---|---|
 | Admin | `admin@rental.com` | Everything, including users and roles |
-| Manager | `manager@rental.com` | View, create and edit; no deletions by default |
+| Manager | `manager@rental.com` | View, create and edit; no deletions, refunds or voiding by default |
 
 Both use `DEMO_USER_PASSWORD`. If you leave it empty, the seeder generates a password and prints it once.
 
@@ -141,7 +143,9 @@ Compiled assets are committed in `public/build`, so shared hosting such as cPane
 
 ### Upgrading
 
-Back up the database, then run `php artisan migrate --force`.
+Back up the database, then run `php artisan migrate --force`. The migration stops with a list if a lease has two invoices for the same month; remove the extra one and run it again.
+
+Dates use the `Asia/Dhaka` time zone unless `APP_TIMEZONE` in `.env` says otherwise.
 
 ## Project structure
 
@@ -170,15 +174,13 @@ This repository is public. Do not commit tenant names, phone numbers, national I
 
 ## Known limitations
 
-- An advance adjustment on an invoice is not yet checked against, or deducted from, the tenant's advance balance.
-- An invoice fully covered by an advance stays marked as unpaid.
-- Leases cannot be edited or renewed, and recorded payments cannot be voided.
+- Leases cannot be edited or renewed.
 - Payments are recorded by hand; there is no online payment gateway.
 - Tenants have no portal of their own, and no SMS or email reminders are sent.
 - The building name and address are written in the code and support a single building.
 
-Billing accuracy is the next area of work, followed by lease editing, document uploads and an audit log.
+Next: lease editing, document uploads and an audit log.
 
 ## License
 
-Released under the MIT License.
+Released under the [MIT License](LICENSE).
