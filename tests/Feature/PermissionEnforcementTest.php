@@ -132,10 +132,11 @@ test('a portal action is refused without its permission and allowed with it', fu
     ['DELETE', '/admin/contacts/{contact}', 'delete contacts'],
 ]);
 
-test('every admin route except the own-profile pages declares a permission or role', function () {
+test('every admin route except the own-profile pages and the manual declares a permission or role', function () {
     $unprotected = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($route) => str_starts_with((string) $route->getName(), 'admin.'))
         ->reject(fn ($route) => str_starts_with($route->getName(), 'admin.profile.'))
+        ->reject(fn ($route) => $route->getName() === 'admin.manual')
         ->reject(fn ($route) => collect($route->gatherMiddleware())
             ->contains(fn ($middleware) => is_string($middleware) && preg_match('/^(permission|role):/', $middleware)))
         ->map(fn ($route) => $route->getName())

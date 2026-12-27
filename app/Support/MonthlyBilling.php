@@ -13,16 +13,16 @@ class MonthlyBilling
     /**
      * Leases that already have an invoice for the month are skipped, so it is safe to run again.
      *
-     * @param  float|null  $serviceCharge  replaces each lease's own service charge
+     * @param  float  $otherCharges  added to every bill
      * @return array{created: int, metered: list<string>} metered: flats left for a manual
      *                                                    invoice, because their gas or electricity needs a meter reading
      */
-    public static function generate(string $billingMonth, string $dueDate, ?float $serviceCharge = null, float $otherCharges = 0): array
+    public static function generate(string $billingMonth, string $dueDate, float $otherCharges = 0): array
     {
         $monthEnd = Carbon::createFromFormat('!Y-m', $billingMonth)->endOfMonth()->toDateString();
 
         // Retried, because the scheduler and the button may run at the same moment
-        return DB::transaction(function () use ($billingMonth, $dueDate, $serviceCharge, $otherCharges, $monthEnd) {
+        return DB::transaction(function () use ($billingMonth, $dueDate, $otherCharges, $monthEnd) {
             $result = ['created' => 0, 'metered' => []];
 
             $leases = Lease::active()
@@ -38,7 +38,7 @@ class MonthlyBilling
                     continue;
                 }
 
-                self::createInvoice($lease, $billingMonth, $dueDate, $serviceCharge, $otherCharges);
+                self::createInvoice($lease, $billingMonth, $dueDate, $otherCharges);
                 $result['created']++;
             }
 
@@ -46,11 +46,11 @@ class MonthlyBilling
         }, attempts: 3);
     }
 
-    private static function createInvoice(Lease $lease, string $billingMonth, string $dueDate, ?float $serviceCharge, float $otherCharges): void
+    private static function createInvoice(Lease $lease, string $billingMonth, string $dueDate, float $otherCharges): void
     {
         $rent = $lease->rentFor($billingMonth);
         $water = (float) ($lease->default_water_bill ?? 0.00);
-        $service = $serviceCharge ?? (float) ($lease->default_service_charge ?? 3500.00);
+        $service = (float) ($lease->default_service_charge ?? 3500.00);
         $internet = (float) ($lease->default_internet_bill ?? 0.00);
         $guard = (float) ($lease->default_guard_bill ?? 0.00);
 

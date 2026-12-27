@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\FlatController;
 use App\Http\Controllers\Admin\LeaseController;
 use App\Http\Controllers\Admin\MaintenanceController;
+use App\Http\Controllers\Admin\ManualController;
 use App\Http\Controllers\Admin\NoticeController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PortalAccessController;
@@ -152,6 +153,9 @@ Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('profile', [AdminProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
+
+        // User manual (PDF), for every staff member
+        Route::get('manual/{language}', ManualController::class)->name('manual')->whereIn('language', ['bn', 'en']);
 
         // Role-Based Access Control (RBAC) Management (Admin Only)
         Route::middleware(['role:admin'])->group(function () {

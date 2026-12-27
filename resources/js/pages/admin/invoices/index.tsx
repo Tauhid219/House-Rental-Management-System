@@ -88,7 +88,6 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
     } = useForm({
         billing_month: currentMonth,
         due_date: toDateInput(new Date(new Date().getFullYear(), new Date().getMonth(), 7)),
-        utility_charges: 3000,
         other_charges: 0,
     });
 
@@ -499,7 +498,8 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
                         <form onSubmit={handleBatchSubmit} className="mt-4 space-y-4">
                             <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                                 Automatically creates monthly rent invoices for <strong>all currently active leases</strong>. Active units that
-                                already have an invoice generated for the selected month will be safely skipped.
+                                already have an invoice generated for the selected month will be safely skipped. Rent, service charge and the other
+                                fixed charges come from each lease.
                             </p>
 
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -533,21 +533,7 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                        Default Utility Charges (৳)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="100"
-                                        value={batchData.utility_charges}
-                                        onChange={(e) => setBatchData('utility_charges', Number(e.target.value))}
-                                        className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                        Other Service Charges (৳)
+                                        Other Charges for Every Bill (৳)
                                     </label>
                                     <input
                                         type="number"

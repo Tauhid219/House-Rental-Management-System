@@ -92,6 +92,21 @@ test('the batch button skips the same leases and names the metered flats', funct
     expect(RentInvoice::sole()->lease->flat->flat_number)->toBe('B-1');
 });
 
+test('the batch button charges each lease its own service charge, whatever the form sends', function () {
+    advanceLease(0, 'B-1')->update(['default_service_charge' => 2000]);
+    advanceLease(0, 'B-2')->update(['default_service_charge' => 4500]);
+
+    $this->actingAs(User::factory()->admin()->create())->post('/admin/invoices/batch', [
+        'billing_month' => '2026-10', 'due_date' => '2026-10-07', 'utility_charges' => 3000, 'service_charge' => 3000, 'other_charges' => 500,
+    ])->assertSessionHas('success');
+
+    $bills = RentInvoice::with('lease.flat')->get()->keyBy('lease.flat.flat_number');
+    expect((float) $bills['B-1']->service_charge)->toBe(2000.0)
+        ->and((float) $bills['B-1']->total_payable)->toBe(18500.0)
+        ->and((float) $bills['B-2']->service_charge)->toBe(4500.0)
+        ->and((float) $bills['B-2']->total_payable)->toBe(21000.0);
+});
+
 test('the command is scheduled for 6 am on the 1st, Bangladesh time', function () {
     $event = collect(app(Schedule::class)->events())->sole(fn (Event $event) => str_contains($event->command ?? '', 'invoices:generate-monthly'));
 

@@ -59,8 +59,8 @@ You cannot create an account yourself. An admin makes it for you (section 15). I
 
 ![The dashboard, with the menu on the left](images/dashboard.jpg)
 
-- **Menu on the left:** every part of the software. You only see the parts you are allowed to use. The three-line button at the top opens and closes it; on a phone, use this button first.
-- **Top right:** **Live Website** opens the public site. The screen icon switches between light and dark colours. Your name opens a list with **Profile Settings** and **Sign Out**.
+- **Menu on the left:** every part of the software. You only see the parts you are allowed to use. The three-line button at the top opens and closes it; on a phone, use this button first. This manual is near the bottom of the menu, under **HELP**, in Bangla and English.
+- **Top right:** **Help** opens this manual in Bangla. **Live Website** opens the public site. The screen icon switches between light and dark colours. Your name opens a list with **Profile Settings** and **Sign Out**.
 - Most lists have a search box and a **Filter** button at the top. Choose what you want, then click **Filter**.
 
 ### 2.3 The Dashboard
@@ -274,12 +274,12 @@ Use this if the automatic bills were not made.
 
 1. Click **Batch Generate Monthly Invoices**.
 2. Check the month and the due date.
-3. Check **Default Utility Charges**. Read the warning below.
+3. Leave **Other Charges for Every Bill** at 0, unless everyone pays something extra this month.
 4. Click **Generate Invoices**.
 
 ![Making all bills of a month at once](images/batch.jpg)
 
-> **Warning:** the amount in **Default Utility Charges** becomes the service charge of **every** bill made this way, in place of the service charge written in each lease. If your tenants pay different service charges, make the bills one by one instead (section 8.3).
+The rent, service charge and other fixed charges on each bill come from that tenant's lease. An amount in **Other Charges for Every Bill** is added to all the bills, so leave it at 0 unless everyone must pay something extra this month.
 
 A lease that already has a bill for the month is skipped, so pressing the button twice does no harm. If a lease was skipped because of metered gas or electricity, the message names it.
 

@@ -75,7 +75,6 @@ class BillingAndPaymentTest extends TestCase
         $response = $this->actingAs($this->adminUser)->post('/admin/invoices/batch', [
             'billing_month' => '2026-10',
             'due_date' => '2026-10-10',
-            'utility_charges' => 3000,
             'other_charges' => 500,
         ]);
 
@@ -86,8 +85,8 @@ class BillingAndPaymentTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'billing_month' => '2026-10',
             'rent_amount' => 35000,
-            'utility_charges' => 3000,
-            'total_payable' => 38500,
+            'utility_charges' => 3500,
+            'total_payable' => 39000,
             'status' => 'unpaid',
         ]);
     }
@@ -98,7 +97,6 @@ class BillingAndPaymentTest extends TestCase
         $this->actingAs($this->adminUser)->post('/admin/invoices/batch', [
             'billing_month' => '2026-10',
             'due_date' => '2026-10-10',
-            'utility_charges' => 3000,
         ]);
 
         $this->assertEquals(1, RentInvoice::where('billing_month', '2026-10')->count());
@@ -107,7 +105,6 @@ class BillingAndPaymentTest extends TestCase
         $response = $this->actingAs($this->adminUser)->post('/admin/invoices/batch', [
             'billing_month' => '2026-10',
             'due_date' => '2026-10-10',
-            'utility_charges' => 3000,
         ]);
 
         $this->assertEquals(1, RentInvoice::where('billing_month', '2026-10')->count());

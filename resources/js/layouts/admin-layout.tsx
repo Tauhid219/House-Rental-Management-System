@@ -6,6 +6,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     BarChart3,
+    BookOpen,
     Building2,
     CheckCircle2,
     ChevronDown,
@@ -299,6 +300,25 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
             ],
         },
         {
+            category: 'HELP',
+            items: [
+                {
+                    title: 'User Manual (বাংলা)',
+                    url: '/admin/manual/bn',
+                    icon: BookOpen,
+                    isActive: false,
+                    isExternal: true,
+                },
+                {
+                    title: 'User Manual (English)',
+                    url: '/admin/manual/en',
+                    icon: BookOpen,
+                    isActive: false,
+                    isExternal: true,
+                },
+            ],
+        },
+        {
             category: 'SHORTCUTS',
             items: [
                 {
@@ -368,6 +388,17 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                     >
                         <Globe size={13} className="text-blue-600" />
                         <span>Live Website</span>
+                    </a>
+
+                    <a
+                        href="/admin/manual/bn"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="User Manual (বাংলা)"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                    >
+                        <BookOpen size={13} className="text-blue-600" />
+                        <span>Help</span>
                     </a>
 
                     {/* Theme Switcher (Light / Dark / System) */}

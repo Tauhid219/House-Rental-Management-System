@@ -178,7 +178,6 @@ class RentInvoiceController extends Controller
     {
         $data = $request->validated();
         $billingMonth = $data['billing_month'];
-        $serviceCharge = $data['service_charge'] ?? $data['utility_charges'] ?? null;
 
         if (Lease::active()->doesntExist()) {
             return back()->with('error', 'No active leases found to generate rent invoices.');
@@ -187,7 +186,6 @@ class RentInvoiceController extends Controller
         $result = MonthlyBilling::generate(
             $billingMonth,
             $data['due_date'],
-            $serviceCharge === null ? null : (float) $serviceCharge,
             (float) ($data['other_charges'] ?? 0),
         );
 
