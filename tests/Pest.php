@@ -85,3 +85,15 @@ function portalUser(string $phone = '01711000000', string $flat = 'B-1'): User
 
     return $user->fresh();
 }
+
+/** What a browser hands in to receive push. @return array{endpoint: string, p256dh: string, auth: string} */
+function pushDevice(string $id = 'phone'): array
+{
+    $encode = fn (string $bytes) => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+
+    return [
+        'endpoint' => "https://fcm.googleapis.com/fcm/send/{$id}",
+        'p256dh' => $encode("\x04".str_repeat('k', 64)),
+        'auth' => $encode(str_repeat('a', 16)),
+    ];
+}

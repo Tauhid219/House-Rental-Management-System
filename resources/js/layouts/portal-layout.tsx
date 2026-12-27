@@ -1,3 +1,4 @@
+import LogoutButton from '@/components/portal/logout-button';
 import { number } from '@/lib/bangla';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, Bell, CreditCard, FileText, House, UserRound } from 'lucide-react';
@@ -43,14 +44,7 @@ export default function PortalLayout({ title, children, back, navigation = true 
                         {auth.user && <p className="truncate font-semibold">{auth.user.name}</p>}
                     </div>
                     {auth.user && !navigation && (
-                        <Link
-                            href="/my/logout"
-                            method="post"
-                            as="button"
-                            className="shrink-0 rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-700"
-                        >
-                            বের হোন
-                        </Link>
+                        <LogoutButton className="shrink-0 rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-700" />
                     )}
                 </div>
             </header>

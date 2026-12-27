@@ -1,4 +1,6 @@
 import Details from '@/components/portal/details';
+import LogoutButton from '@/components/portal/logout-button';
+import PushSettings from '@/components/portal/push-settings';
 import PortalLayout from '@/layouts/portal-layout';
 import { fullDate, money } from '@/lib/bangla';
 import { Link } from '@inertiajs/react';
@@ -12,7 +14,7 @@ interface LeaseItem {
     advance: { received: number; adjusted: number; refunded: number; balance: number };
 }
 
-export default function PortalAccount({ leases }: { leases: LeaseItem[] }) {
+export default function PortalAccount({ pushKey, leases }: { pushKey: string | null; leases: LeaseItem[] }) {
     return (
         <PortalLayout title="অ্যাকাউন্ট">
             <h1 className="mb-4 text-2xl font-bold">অ্যাকাউন্ট</h1>
@@ -40,6 +42,8 @@ export default function PortalAccount({ leases }: { leases: LeaseItem[] }) {
                 ))}
             </div>
 
+            <PushSettings pushKey={pushKey} />
+
             <section className="mt-6 text-sm text-slate-600 dark:text-slate-300 [@media(display-mode:standalone)]:hidden">
                 <h2 className="font-semibold text-slate-900 dark:text-slate-100">ফোনে অ্যাপের মতো রাখুন</h2>
                 <p className="mt-1">
@@ -51,14 +55,7 @@ export default function PortalAccount({ leases }: { leases: LeaseItem[] }) {
                 <Link href="/my/password" className="rounded-lg border border-slate-400 py-3 text-center font-semibold dark:border-slate-600">
                     পাসওয়ার্ড বদলান
                 </Link>
-                <Link
-                    href="/my/logout"
-                    method="post"
-                    as="button"
-                    className="rounded-lg border border-slate-400 py-3 text-center font-semibold dark:border-slate-600"
-                >
-                    বের হোন
-                </Link>
+                <LogoutButton className="rounded-lg border border-slate-400 py-3 text-center font-semibold dark:border-slate-600" />
             </div>
         </PortalLayout>
     );

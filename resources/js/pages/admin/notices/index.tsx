@@ -92,8 +92,12 @@ export default function NoticeIndex({ tab, notices, tenants }: NoticesProps) {
                                         onChange={(e) => setData('title', e.target.value)}
                                         maxLength={150}
                                         required
+                                        aria-describedby="title-note"
                                         className={inputClass}
                                     />
+                                    <p id="title-note" className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                        May show on the tenant's lock screen, so leave out private details.
+                                    </p>
                                     {errors.title && <p className={errorClass}>{errors.title}</p>}
                                 </div>
                             </div>

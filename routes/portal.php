@@ -6,6 +6,7 @@ use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\NoticeController;
 use App\Http\Controllers\Portal\PasswordController;
 use App\Http\Controllers\Portal\PaymentController;
+use App\Http\Controllers\Portal\PushController;
 use App\Http\Controllers\Portal\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,13 @@ Route::prefix('my')->name('portal.')->group(function () {
             Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
             Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show')->whereNumber('payment');
             Route::get('advances/{advance}', [PaymentController::class, 'showAdvance'])->name('advances.show')->whereNumber('advance');
+
+            // Notifications on the phone or browser in use
+            Route::middleware('throttle:30,1')->group(function () {
+                Route::post('push', [PushController::class, 'store'])->name('push.store');
+                Route::post('push/check', [PushController::class, 'check'])->name('push.check');
+                Route::delete('push', [PushController::class, 'destroy'])->name('push.destroy');
+            });
         });
     });
 });

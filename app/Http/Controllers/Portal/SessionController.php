@@ -25,8 +25,13 @@ class SessionController extends Controller
         return redirect()->route('portal.home');
     }
 
+    /** Push ends on the device that logs out; it sends its own address along. */
     public function destroy(Request $request): RedirectResponse
     {
+        if (is_string($request->input('endpoint'))) {
+            $request->user()->deletePushSubscription($request->input('endpoint'));
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

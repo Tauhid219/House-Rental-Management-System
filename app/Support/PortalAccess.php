@@ -39,6 +39,7 @@ class PortalAccess
                 'must_change_password' => true,
                 'remember_token' => Str::random(60),
             ])->save();
+            $user->pushSubscriptions()->delete(); // a reset ends the login everywhere
             $user->syncRoles([Role::findOrCreate('tenant', 'web')]);
 
             if ($tenant->user_id !== $user->id) {
@@ -53,6 +54,7 @@ class PortalAccess
     {
         if ($tenant->user?->isTenant()) {
             $tenant->user->update(['status' => 'inactive']);
+            $tenant->user->pushSubscriptions()->delete();
         }
     }
 

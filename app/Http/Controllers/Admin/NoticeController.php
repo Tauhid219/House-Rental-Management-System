@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Notice;
 use App\Models\Tenant;
+use App\Support\NoticePush;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class NoticeController extends Controller
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
         ]);
 
-        Notice::create($data + ['created_by_user_id' => $request->user()->id]);
+        NoticePush::send(Notice::create($data + ['created_by_user_id' => $request->user()->id]));
 
         return back()->with('success', 'Notice sent.');
     }

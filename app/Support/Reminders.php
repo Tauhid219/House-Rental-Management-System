@@ -94,17 +94,25 @@ class Reminders
             return 0;
         }
 
-        return DB::transaction(function () use ($tenant, $key, $subject, $title, $body) {
+        $notice = DB::transaction(function () use ($tenant, $key, $subject, $title, $body) {
             $reminder = Reminder::createOrFirst(['key' => $key], $subject);
 
             if (! $reminder->wasRecentlyCreated) {
-                return 0;
+                return null;
             }
 
             $notice = Notice::create(['tenant_id' => $tenant->id, 'title' => $title, 'body' => $body]);
             $reminder->update(['notice_id' => $notice->id]);
 
-            return 1;
+            return $notice;
         });
+
+        if ($notice === null) {
+            return 0;
+        }
+
+        NoticePush::send($notice);
+
+        return 1;
     }
 }

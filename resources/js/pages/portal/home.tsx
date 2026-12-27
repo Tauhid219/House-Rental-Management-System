@@ -1,16 +1,18 @@
 import BillList, { type BillSummary } from '@/components/portal/bill-list';
+import PushOffer from '@/components/portal/push-offer';
 import PortalLayout from '@/layouts/portal-layout';
 import { fullDate, money, number } from '@/lib/bangla';
 import { Link, usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 
 interface PortalHomeProps {
+    pushKey: string | null;
     flat: string | null;
     due: { total: number; date: string | null; overdue: boolean };
     bills: BillSummary[];
 }
 
-export default function PortalHome({ flat, due, bills }: PortalHomeProps) {
+export default function PortalHome({ pushKey, flat, due, bills }: PortalHomeProps) {
     const { unreadNotices } = usePage<{ unreadNotices: number }>().props;
 
     return (
@@ -24,6 +26,7 @@ export default function PortalHome({ flat, due, bills }: PortalHomeProps) {
                     {number(unreadNotices)}টি নতুন নোটিশ আছে
                 </Link>
             )}
+            <PushOffer pushKey={pushKey} />
             <section className="rounded-lg bg-white p-5 dark:bg-slate-900">
                 {flat && <p className="text-sm text-slate-600 dark:text-slate-300">ফ্ল্যাট {flat}</p>}
                 <h1 className="mt-1 text-base font-semibold">{due.total > 0 ? 'মোট বকেয়া' : 'কোনো বকেয়া নেই'}</h1>

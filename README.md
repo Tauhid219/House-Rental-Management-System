@@ -37,7 +37,7 @@ A web application for running a residential rental building in Bangladesh. It co
 **Billing**
 - Monthly invoices covering rent, water, service charge, gas, electricity, internet, guard bill, discounts and advance adjustment
 - Invoices for every active lease created automatically on the 1st of the month, or with one click
-- Automatic reminders in the tenant portal about unpaid bills and ending leases
+- Automatic reminders in the tenant portal about unpaid bills and ending leases, also as phone notifications
 - Side-by-side tenant and office copies on one A4 page, with the total written in words
 - Full or partial payments by cash, bank, bKash or Nagad (recorded manually), with printable receipts
 - Advance payment receipts that record the flat's meter numbers
@@ -157,6 +157,21 @@ Locally, keep `php artisan schedule:work` running instead. If the server was dow
 
 The same cron entry sends reminders at 10:00 every day to tenants whose portal access is on: about an unpaid bill 2 days before its due date and 3 and 10 days after it, and about a lease 60 and 30 days before it ends. They appear among the notices in the tenant portal and disappear once the bill is paid or the lease is renewed. A day the server was down is made up for on the next run.
 
+### Phone notifications
+
+Tenants can turn on notifications on their account page. A notice or reminder then shows its title on the phone, and tapping it opens the portal. Messages go through the push service of the browser maker, encrypted; no account with them is needed. To set it up:
+
+1. Run `php artisan webpush:vapid` once. It writes `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` to `.env`. Keep them: with new keys every tenant has to turn notifications on again. Without keys the feature is hidden.
+2. Serve the site over HTTPS and set `APP_URL` to that address. `localhost` works without HTTPS, a phone on the local network does not.
+3. Keep the cron entry above. It also sends the queued notifications, every minute.
+
+On iPhone, notifications work only after the portal is added to the home screen (iOS 16.4 or later). Failed deliveries are written to the log.
+
+XAMPP on Windows needs two settings before PHP can send them:
+
+- the environment variable `OPENSSL_CONF` set to `C:\xampp\php\extras\ssl\openssl.cnf`
+- in `php.ini`, `curl.cainfo = "C:\xampp\apache\bin\curl-ca-bundle.crt"`
+
 Compiled assets are committed in `public/build`, so shared hosting such as cPanel does not need Node.js. Run `npm run build` and commit the result after changing the frontend.
 
 ### Upgrading
@@ -173,7 +188,7 @@ app/
 ├── Http/Controllers/      Admin portal, public site, authentication
 ├── Http/Requests/         Validation rules
 ├── Models/                Flat, Tenant, Lease, RentInvoice, Payment, ...
-└── Support/               Permission catalogue, document numbering, monthly billing, reminders
+└── Support/               Permission catalogue, document numbering, monthly billing, reminders, push
 database/                  Migrations, factories and seeders
 resources/js/
 ├── components/            Shared UI
@@ -194,10 +209,10 @@ This repository is public. Do not commit tenant names, phone numbers, national I
 ## Known limitations
 
 - Payments are recorded by hand; there is no online payment gateway.
-- Reminders appear only in the tenant portal; no SMS, email or phone notifications are sent.
+- Tenants are reached through the portal and phone notifications only; no SMS or email is sent.
 - The building name and address are written in the code and support a single building.
 
-Next: phone notifications for tenants.
+Next: preparing for production.
 
 ## License
 

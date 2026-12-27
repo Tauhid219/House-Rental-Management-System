@@ -25,6 +25,7 @@ class PasswordController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
+            'endpoint' => ['nullable', 'string'],
             'current_password' => [Rule::excludeIf($user->must_change_password), 'required', 'current_password'],
             'password' => ['bail', 'required', 'string', 'min:8', 'max:255', 'confirmed', function (string $attribute, string $value, Closure $fail) use ($user) {
                 if (Hash::check($value, $user->password)) {
@@ -42,6 +43,8 @@ class PasswordController extends Controller
             'must_change_password' => false,
             'remember_token' => Str::random(60),
         ])->save();
+        // The other devices are logged out, so push ends there too
+        $user->pushSubscriptions()->where('endpoint', '!=', $request->string('endpoint')->value())->delete();
 
         return redirect()->route('portal.home')->with('success', 'পাসওয়ার্ড বদলানো হয়েছে।');
     }

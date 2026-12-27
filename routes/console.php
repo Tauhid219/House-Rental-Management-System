@@ -12,3 +12,7 @@ Artisan::command('inspire', function () {
 Schedule::command('invoices:generate-monthly')->monthlyOn(1, '06:00')->withoutOverlapping();
 
 Schedule::command('reminders:send')->dailyAt('10:00')->withoutOverlapping();
+
+// After the reminders, so that their push goes out in the same minute. The lock ends after 5
+// minutes, or a run that was cut off would stop the queue for a day.
+Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(5);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Support\NoticePush;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,6 +18,7 @@ class HomeController extends Controller
         $dueDate = $unpaid->pluck('due_date')->filter()->min()?->toDateString();
 
         return Inertia::render('portal/home', [
+            'pushKey' => NoticePush::publicKey(),
             'flat' => $tenant->activeLease?->flat?->flat_number,
             'due' => [
                 'total' => round($unpaid->sum('due_amount'), 2),

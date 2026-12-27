@@ -1,13 +1,17 @@
 import TextField from '@/components/portal/text-field';
 import PortalLayout from '@/layouts/portal-layout';
+import { deviceEndpoint } from '@/lib/push';
 import { Link, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
 export default function PortalPassword({ firstTime }: { firstTime: boolean }) {
-    const { data, setData, put, processing, errors, reset } = useForm({ current_password: '', password: '', password_confirmation: '' });
+    const { data, setData, transform, put, processing, errors, reset } = useForm({ current_password: '', password: '', password_confirmation: '' });
 
-    const submit = (e: FormEvent) => {
+    const submit = async (e: FormEvent) => {
         e.preventDefault();
+        // Notifications end on the other devices, but not on this one
+        const endpoint = await deviceEndpoint();
+        transform((fields) => ({ ...fields, endpoint }));
         put('/my/password', { onError: () => reset() });
     };
 

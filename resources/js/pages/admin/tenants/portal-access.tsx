@@ -1,5 +1,6 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
+import { xsrfToken } from '@/lib/xsrf-token';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/react';
 import { ArrowLeft, Copy, KeyRound, Power } from 'lucide-react';
@@ -10,8 +11,6 @@ interface PortalAccessProps {
     access: { on: boolean; waiting_for_first_login: boolean };
     portalUrl: string;
 }
-
-const xsrfToken = () => decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 
 export default function PortalAccess({ tenant, access, portalUrl }: PortalAccessProps) {
     const url = `/admin/tenants/${tenant.id}/portal-access`;

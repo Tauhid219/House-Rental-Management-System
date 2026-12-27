@@ -68,7 +68,7 @@ Every notice, written or automatic, is pushed to the tenants who can see it and 
 ### Needs
 
 - Live: HTTPS, and the cron line.
-- Locally: `php artisan schedule:work` running, and the environment variable `OPENSSL_CONF` pointing to `C:\xampp\php\extras\ssl\openssl.cnf`. Tested: without it XAMPP's PHP cannot create the keys that push needs. Push works on `localhost` in a desktop browser, but not on a phone over the local network, because that has no HTTPS.
+- Locally: `php artisan schedule:work` running, and the environment variable `OPENSSL_CONF` pointing to `C:\xampp\php\extras\ssl\openssl.cnf`. Tested: without it XAMPP's PHP cannot create the keys that push needs. `curl.cainfo` in `php.ini` must also name a CA file (`C:\xampp\apache\bin\curl-ca-bundle.crt`), or PHP cannot reach the push services. Push works on `localhost` in a desktop browser, but not on a phone over the local network, because that has no HTTPS.
 
 ## Approaches
 
