@@ -1,4 +1,5 @@
 import AdminLayout from '@/layouts/admin-layout';
+import { building } from '@/lib/building';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Building2, FileText, Printer } from 'lucide-react';
@@ -123,7 +124,9 @@ export default function IndirectExpensesInvoice({ expenses, month, totalAmount }
                                     <p className="text-muted-foreground text-xs">House Property & Financial Management</p>
                                 </div>
                             </div>
-                            <p className="text-muted-foreground mt-3 text-xs">Sector 11, Uttara, Dhaka-1230 • Contact: +880 1711-000000</p>
+                            <p className="text-muted-foreground mt-3 text-xs">
+                                {building.address} • Contact: {building.phone}
+                            </p>
                         </div>
                         <div className="text-left sm:text-right">
                             <span className="inline-block rounded-md bg-purple-100 px-3 py-1 text-xs font-bold tracking-wider text-purple-800 uppercase dark:bg-purple-900/50 dark:text-purple-300">

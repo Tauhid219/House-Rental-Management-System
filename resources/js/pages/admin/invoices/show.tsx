@@ -1,5 +1,6 @@
 import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
+import { building } from '@/lib/building';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, CreditCard, FileSpreadsheet, FileText, Printer } from 'lucide-react';
@@ -114,8 +115,7 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                     <span className="font-mono">Bill #{invoice.invoice_no.replace('BILL-202609-', '')}</span>
                 </div>
                 <h3 className="mt-1 text-base font-black tracking-wide text-black uppercase">HOUSE RENT BILL</h3>
-                <p className="text-[11px] leading-tight font-bold text-slate-800 print:text-black">PLOT NO.54, ROAD NO. 10, SECTOR NO. 10</p>
-                <p className="text-[10px] leading-tight font-semibold text-slate-700 print:text-black">UTTARA, MODEL TOWN, DHAKA-1230</p>
+                <p className="text-[10px] leading-tight font-bold text-slate-800 uppercase print:text-black">{building.address}</p>
             </div>
 
             {/* Metadata Info Row */}
@@ -410,8 +410,8 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                                 <h2 className="text-xl font-black tracking-tight text-slate-900 uppercase dark:text-white print:text-base print:text-slate-900">
                                     HOUSE RENT BILL
                                 </h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 print:text-[10px] print:text-slate-600">
-                                    PLOT NO.54, ROAD NO. 10, SECTOR NO. 10, UTTARA, MODEL TOWN, DHAKA-1230
+                                <p className="text-xs text-slate-500 uppercase dark:text-slate-400 print:text-[10px] print:text-slate-600">
+                                    {building.address}
                                 </p>
                             </div>
                         </div>
@@ -444,9 +444,8 @@ export default function InvoiceShow({ invoice }: InvoiceDetailProps) {
                                 <strong className="block font-bold text-slate-900 dark:text-white print:text-slate-900">
                                     Skyline Heights Residency
                                 </strong>
-                                <div>Plot No. 54, Road No. 10, Sector 10</div>
-                                <div>Uttara, Model Town, Dhaka-1230</div>
-                                <div>Phone: +880 1711-000000</div>
+                                <div>{building.address}</div>
+                                <div>Phone: {building.phone}</div>
                             </address>
                         </div>
 

@@ -1,3 +1,4 @@
+import { building } from '@/lib/building';
 import { toDateInput } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
@@ -87,7 +88,7 @@ export default function Home({ flats, stats }: Props) {
 
     return (
         <FrontendLayout>
-            <Head title="Luxury Residential Apartments & Flats in Banani, Dhaka" />
+            <Head title={`Luxury Residential Apartments & Flats in ${building.area}`} />
 
             {/* HERO SECTION */}
             <section className="relative flex min-h-[90vh] items-center justify-center overflow-hidden bg-slate-950 pt-8 pb-16">
@@ -116,7 +117,7 @@ export default function Home({ flats, stats }: Props) {
                         <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
                             Refined Living
                         </span>{' '}
-                        in Banani's Heart.
+                        in the Heart of Uttara.
                     </h1>
 
                     <p className="mx-auto mb-10 max-w-2xl text-sm leading-relaxed font-normal text-slate-300 sm:text-lg">
@@ -364,7 +365,7 @@ export default function Home({ flats, stats }: Props) {
                             </div>
                             <h3 className="mb-2 text-base font-bold text-white">Rooftop Sky Garden</h3>
                             <p className="text-xs leading-relaxed text-slate-400">
-                                Lush landscaped garden with evening walking track, pergolas, and breathtaking 360-degree views of Banani skyline.
+                                Lush landscaped garden with evening walking track, pergolas, and breathtaking 360-degree views of the Uttara skyline.
                             </p>
                         </div>
 
@@ -614,7 +615,7 @@ export default function Home({ flats, stats }: Props) {
                                     <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
                                     <div>
                                         <strong className="mb-0.5 block text-sm text-white">Skyline Heights Residency</strong>
-                                        House 42, Road 11, Block D, Banani, Dhaka-1213
+                                        {building.address}
                                     </div>
                                 </div>
 
@@ -632,7 +633,7 @@ export default function Home({ flats, stats }: Props) {
                                     <Phone className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
                                     <div>
                                         <strong className="mb-0.5 block text-sm text-white">Direct Management Helpline</strong>
-                                        +880 1711-000001 / +880 1711-000002
+                                        {building.phone} / {building.secondPhone}
                                     </div>
                                 </div>
                             </div>

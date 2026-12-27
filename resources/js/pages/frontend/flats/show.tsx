@@ -1,3 +1,4 @@
+import { building } from '@/lib/building';
 import { toDateInput } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Bath, Bed, CheckCircle2, Clock, Info, Layers, MapPin, Maximize2, Phone, Send, Sparkles } from 'lucide-react';
@@ -129,7 +130,7 @@ export default function FlatShow({ flat, relatedFlats }: Props) {
                                     <h1 className="text-3xl font-black tracking-tight text-white">Executive Flat {flat.flat_number}</h1>
                                     <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
                                         <MapPin className="h-3.5 w-3.5 text-emerald-400" />
-                                        Skyline Heights Residency · {flat.floor} · Banani, Dhaka
+                                        Skyline Heights Residency · {flat.floor} · {building.area}
                                     </p>
                                 </div>
 
@@ -337,7 +338,7 @@ export default function FlatShow({ flat, relatedFlats }: Props) {
                                 <p className="flex items-center gap-2">
                                     <Phone className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                                     <span>
-                                        Immediate Inquiries: <strong>+880 1711-000002</strong>
+                                        Immediate Inquiries: <strong>{building.secondPhone}</strong>
                                     </span>
                                 </p>
                                 <p className="flex items-center gap-2">

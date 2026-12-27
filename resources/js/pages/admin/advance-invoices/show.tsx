@@ -1,4 +1,5 @@
 import AdminLayout from '@/layouts/admin-layout';
+import { building } from '@/lib/building';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Printer, Zap } from 'lucide-react';
@@ -115,9 +116,7 @@ export default function AdvanceInvoiceShow({ advanceInvoice }: AdvanceInvoiceSho
                         <span className="font-mono text-blue-600 dark:text-blue-400">INVOICE #{advanceInvoice.advance_no}</span>
                     </div>
                     <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-900 uppercase dark:text-white">SKYLINE HEIGHTS</h2>
-                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                        Plot No. 54, Road No. 10, Sector No. 10, Uttara Model Town, Dhaka-1230
-                    </p>
+                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">{building.address}</p>
                     <div className="mt-2 inline-block rounded bg-slate-900 px-3 py-1 text-xs font-bold text-white uppercase dark:bg-white dark:text-slate-900">
                         ADVANCE RENT INVOICE &amp; METER ALLOCATION RECEIPT
                     </div>

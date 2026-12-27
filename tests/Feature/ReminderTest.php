@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 | Automatic reminders about unpaid bills and ending leases, as notices in the tenant portal
 */
 
-function bill(Lease $lease, string $due = '2026-12-07', array $overrides = []): RentInvoice
+function reminderBill(Lease $lease, string $due = '2026-12-07', array $overrides = []): RentInvoice
 {
     return RentInvoice::create($overrides + [
         'invoice_no' => 'INV-'.fake()->unique()->numberBetween(1, 99999), 'lease_id' => $lease->id, 'tenant_id' => $lease->tenant_id,
@@ -48,7 +48,7 @@ beforeEach(function () {
 });
 
 test('a bill reminder is sent within its range of days', function (string $today, ?string $stage) {
-    $bill = bill($this->lease);
+    $bill = reminderBill($this->lease);
 
     remindOn($today);
 
@@ -82,7 +82,7 @@ test('a lease reminder is sent within its range of days', function (string $toda
 ]);
 
 test('each reminder is sent once and only the latest one is shown', function () {
-    $bill = bill($this->lease);
+    $bill = reminderBill($this->lease);
 
     foreach (['2026-12-05', '2026-12-05', '2026-12-06', '2026-12-10', '2026-12-12', '2026-12-17', '2026-12-18'] as $day) {
         remindOn($day);
@@ -95,8 +95,8 @@ test('each reminder is sent once and only the latest one is shown', function () 
 });
 
 test('two unpaid bills have a reminder each', function () {
-    $november = bill($this->lease, '2026-12-01', ['billing_month' => '2026-11']);
-    $december = bill($this->lease, '2026-12-07');
+    $november = reminderBill($this->lease, '2026-12-01', ['billing_month' => '2026-11']);
+    $december = reminderBill($this->lease, '2026-12-07');
 
     remindOn('2026-12-05');
 
@@ -104,8 +104,8 @@ test('two unpaid bills have a reminder each', function () {
 });
 
 test('a paid bill gets no reminder, a partly paid one does', function () {
-    bill($this->lease, '2026-12-07', ['paid_amount' => 16000, 'status' => 'paid']);
-    $partly = bill($this->lease, '2026-12-08', ['paid_amount' => 100, 'status' => 'partially_paid', 'billing_month' => '2026-11']);
+    reminderBill($this->lease, '2026-12-07', ['paid_amount' => 16000, 'status' => 'paid']);
+    $partly = reminderBill($this->lease, '2026-12-08', ['paid_amount' => 100, 'status' => 'partially_paid', 'billing_month' => '2026-11']);
 
     remindOn('2026-12-07');
 
@@ -113,7 +113,7 @@ test('a paid bill gets no reminder, a partly paid one does', function () {
 });
 
 test('paying takes the reminder away and voiding the payment brings it back', function () {
-    $bill = bill($this->lease);
+    $bill = reminderBill($this->lease);
     remindOn('2026-12-10');
     $admin = User::factory()->admin()->create();
     $pay = fn (int $amount) => $this->actingAs($admin)->post('/admin/payments', [
@@ -132,7 +132,7 @@ test('paying takes the reminder away and voiding the payment brings it back', fu
 });
 
 test('the reminder of a deleted bill does not stay behind', function () {
-    $bill = bill($this->lease);
+    $bill = reminderBill($this->lease);
     remindOn('2026-12-10');
 
     $bill->delete();
@@ -141,7 +141,7 @@ test('the reminder of a deleted bill does not stay behind', function () {
 });
 
 test('a reminder that staff delete is not sent again and the older one stays away', function () {
-    bill($this->lease);
+    reminderBill($this->lease);
     remindOn('2026-12-05');
     remindOn('2026-12-10');
 
@@ -177,10 +177,10 @@ test('closed and open-ended leases get no reminder, and closing takes it away', 
 });
 
 test('a tenant without portal access gets the reminder once access is on', function () {
-    bill($this->lease);
+    reminderBill($this->lease);
     PortalAccess::turnOff($this->user->tenant);
     $other = advanceLease(0, 'B-2'); // never had access
-    bill($other);
+    reminderBill($other);
 
     remindOn('2026-12-10');
     expect(sentKeys())->toBe([]);
@@ -192,7 +192,7 @@ test('a tenant without portal access gets the reminder once access is on', funct
 
 test('a reminder reaches only its own tenant', function () {
     $other = portalUser('01722000000', 'B-2');
-    bill($this->lease);
+    reminderBill($this->lease);
 
     remindOn('2026-12-10');
 
@@ -200,7 +200,7 @@ test('a reminder reaches only its own tenant', function () {
 });
 
 test('the texts are in Bangla, name the month and dates, and give no amount', function () {
-    bill($this->lease);
+    reminderBill($this->lease);
     $this->lease->update(['end_date' => '2027-01-31']);
 
     remindOn('2026-12-10');

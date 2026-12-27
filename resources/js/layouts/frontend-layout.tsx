@@ -1,3 +1,4 @@
+import { building } from '@/lib/building';
 import { type SharedData } from '@/types';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import {
@@ -69,7 +70,7 @@ export default function FrontendLayout({ children }: Props) {
                     <div className="flex items-center gap-6">
                         <span className="flex items-center gap-1.5">
                             <MapPin className="h-3.5 w-3.5 text-emerald-400" />
-                            Road 11, Block D, Banani, Dhaka
+                            {building.address}
                         </span>
                         <span className="flex items-center gap-1.5">
                             <Clock className="h-3.5 w-3.5 text-emerald-400" />
@@ -77,9 +78,12 @@ export default function FrontendLayout({ children }: Props) {
                         </span>
                     </div>
                     <div className="flex items-center gap-6">
-                        <a href="tel:+8801711000001" className="flex items-center gap-1.5 transition-colors hover:text-emerald-400">
+                        <a
+                            href={`tel:${building.phone.replace(/[^+\d]/g, '')}`}
+                            className="flex items-center gap-1.5 transition-colors hover:text-emerald-400"
+                        >
                             <Phone className="h-3.5 w-3.5 text-emerald-400" />
-                            +880 1711-000001
+                            {building.phone}
                         </a>
                         <span className="text-slate-600">|</span>
                         <span className="flex items-center gap-1 font-medium text-emerald-400">
@@ -260,16 +264,18 @@ export default function FrontendLayout({ children }: Props) {
                             </div>
                             <p className="max-w-sm text-xs leading-relaxed text-slate-400">
                                 Premium high-rise residential apartment complex offering modern architecture, dedicated parking, 24/7 standby
-                                generators, full-time security, and a peaceful community environment in Banani, Dhaka.
+                                generators, full-time security, and a peaceful community environment in {building.area}.
                             </p>
                             <div className="space-y-2 pt-2 text-xs text-slate-400">
                                 <p className="flex items-center gap-2">
                                     <MapPin className="h-4 w-4 shrink-0 text-emerald-400" />
-                                    <span>House 42, Road 11, Block D, Banani, Dhaka-1213</span>
+                                    <span>{building.address}</span>
                                 </p>
                                 <p className="flex items-center gap-2">
                                     <Phone className="h-4 w-4 shrink-0 text-emerald-400" />
-                                    <span>Hotline: +880 1711-000001 / +880 1711-000002</span>
+                                    <span>
+                                        Hotline: {building.phone} / {building.secondPhone}
+                                    </span>
                                 </p>
                                 <p className="flex items-center gap-2">
                                     <Mail className="h-4 w-4 shrink-0 text-emerald-400" />

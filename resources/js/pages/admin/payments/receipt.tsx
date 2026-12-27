@@ -1,4 +1,5 @@
 import Can from '@/components/can';
+import { building } from '@/lib/building';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Building2, FileText, Printer } from 'lucide-react';
 
@@ -70,7 +71,7 @@ export default function PaymentReceipt({ payment }: Props) {
                     <div>
                         <h2 className="text-base leading-tight font-black tracking-tight text-slate-900 print:text-sm">SKYLINE HEIGHTS RESIDENCY</h2>
                         <p className="text-xs text-slate-500 print:text-[11px]">
-                            House 42, Road 11, Block D, Banani, Dhaka-1213 · Tel: +880 1711-000001
+                            {building.address} · Tel: {building.phone}
                         </p>
                     </div>
                 </div>

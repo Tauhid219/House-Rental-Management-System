@@ -1,3 +1,4 @@
+import { building } from '@/lib/building';
 import { Head, Link, router } from '@inertiajs/react';
 import { Home as HomeIcon, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import React, { useState } from 'react';
@@ -98,7 +99,7 @@ export default function FlatsIndex({ flats, filters, stats }: Props) {
                             </div>
                             <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">Available Rental Flats & Penthouses</h1>
                             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-                                Showing verified vacant units ready for leasing in Banani, Dhaka.
+                                Showing verified vacant units ready for leasing in {building.area}.
                             </p>
                         </div>
 

@@ -1,6 +1,7 @@
 import AdminCard from '@/components/admin/admin-card';
 import AdminSmallBox from '@/components/admin/admin-small-box';
 import AdminLayout from '@/layouts/admin-layout';
+import { building } from '@/lib/building';
 import { toDateInput } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, BarChart3, Calendar, Coins, Download, Printer, TrendingDown, TrendingUp } from 'lucide-react';
@@ -149,7 +150,7 @@ export default function ReportIncomeExpense({ filters, summary, monthlyTrend }: 
             {/* Printable Statement Header */}
             <div className="mb-6 hidden border-b border-slate-300 pb-4 text-center print:block">
                 <h2 className="text-xl font-black text-slate-900">SKYLINE HEIGHTS RESIDENCY</h2>
-                <p className="text-xs text-slate-600">House 42, Road 11, Block D, Banani, Dhaka-1213 · Property Accounts Office</p>
+                <p className="text-xs text-slate-600">{building.address} · Property Accounts Office</p>
                 <h3 className="mt-2 text-sm font-bold tracking-wide text-blue-800 uppercase">
                     Income vs. Operating Expenses Statement ({startDate} to {endDate})
                 </h3>
