@@ -198,6 +198,7 @@ routes/web.php             Public and admin routes, with their permissions
 routes/portal.php          Tenant portal (/my)
 tests/Feature/             Feature tests
 docs/                      Development notes, some in Bangla
+docs/user-manual/          User manual in Bangla and English (Markdown and PDF)
 ```
 
 To add a permission, list it in `app/Support/Permissions.php`, add a migration for existing installations, and attach it to the route. A test fails if a portal route has no permission or role check.
