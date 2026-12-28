@@ -1,52 +1,13 @@
+import BottomNav from '@/components/admin/layout/bottom-nav';
+import { adminMenu } from '@/components/admin/layout/menu';
+import UserMenu from '@/components/admin/layout/user-menu';
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import Can from '@/components/can';
 import { useCan } from '@/hooks/use-can';
 import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    AlertCircle,
-    BarChart3,
-    BookOpen,
-    Building2,
-    CheckCircle2,
-    ChevronDown,
-    ChevronRight,
-    Coins,
-    CreditCard,
-    FileCheck,
-    FileText,
-    Globe,
-    History,
-    Home as HomeIcon,
-    LayoutGrid,
-    LogOut,
-    LucideIcon,
-    Mail,
-    Megaphone,
-    Menu,
-    Receipt,
-    ShieldCheck,
-    User,
-    UserCheck,
-    Users,
-    Wrench,
-    X,
-} from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, Globe, Home as HomeIcon, Menu, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
-
-interface AdminNavItem {
-    title: string;
-    url: string;
-    icon: LucideIcon;
-    isActive: boolean;
-    isExternal?: boolean;
-    permission?: string;
-}
-
-interface AdminNavSection {
-    category: string;
-    items: AdminNavItem[];
-}
 
 interface AdminLayoutProps {
     children: React.ReactNode;
@@ -62,7 +23,6 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
 
     const sidebarNavRef = useRef<HTMLDivElement>(null);
     const isRestoringRef = useRef(false);
@@ -147,195 +107,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
         };
     }, [currentUrl]);
 
-    const handleLogout = () => {
-        router.post('/logout');
-    };
-
-    const allNavItems: AdminNavSection[] = [
-        {
-            category: 'MAIN',
-            items: [
-                {
-                    title: 'Dashboard',
-                    url: '/dashboard',
-                    icon: LayoutGrid,
-                    isActive: currentUrl === '/dashboard',
-                },
-            ],
-        },
-        {
-            category: 'PROPERTY MANAGEMENT',
-            items: [
-                {
-                    title: 'Flats & Units',
-                    url: '/admin/flats',
-                    permission: 'view flats',
-                    icon: Building2,
-                    isActive: currentUrl.startsWith('/admin/flats'),
-                },
-                {
-                    title: 'Tenants',
-                    url: '/admin/tenants',
-                    permission: 'view tenants',
-                    icon: Users,
-                    isActive: currentUrl.startsWith('/admin/tenants'),
-                },
-                {
-                    title: 'Lease Agreements',
-                    url: '/admin/leases',
-                    permission: 'view leases',
-                    icon: FileText,
-                    isActive: currentUrl.startsWith('/admin/leases'),
-                },
-                {
-                    title: 'Maintenance',
-                    url: '/admin/maintenances',
-                    permission: 'view maintenances',
-                    icon: Wrench,
-                    isActive: currentUrl.startsWith('/admin/maintenances'),
-                },
-            ],
-        },
-        {
-            category: 'FINANCIAL BILLING',
-            items: [
-                {
-                    title: 'Rent Invoices',
-                    url: '/admin/invoices',
-                    permission: 'view invoices',
-                    icon: Receipt,
-                    isActive: currentUrl.startsWith('/admin/invoices'),
-                },
-                {
-                    title: 'Advance Invoices',
-                    url: '/admin/advance-invoices',
-                    permission: 'view invoices',
-                    icon: FileCheck,
-                    isActive: currentUrl.startsWith('/admin/advance-invoices'),
-                },
-                {
-                    title: 'Payments & Receipts',
-                    url: '/admin/payments',
-                    permission: 'view payments',
-                    icon: CreditCard,
-                    isActive: currentUrl.startsWith('/admin/payments'),
-                },
-                {
-                    title: 'Building Expenses',
-                    url: '/admin/expenses',
-                    permission: 'view expenses',
-                    icon: Coins,
-                    isActive: currentUrl.startsWith('/admin/expenses'),
-                },
-            ],
-        },
-        {
-            category: 'REPORTS & ANALYTICS',
-            items: [
-                {
-                    title: 'Financial Reports',
-                    url: '/admin/reports',
-                    permission: 'view reports',
-                    icon: BarChart3,
-                    isActive: currentUrl.startsWith('/admin/reports'),
-                },
-                {
-                    title: 'Audit Log',
-                    url: '/admin/audit-logs',
-                    permission: 'view audit log',
-                    icon: History,
-                    isActive: currentUrl.startsWith('/admin/audit-logs'),
-                },
-            ],
-        },
-        {
-            category: 'COMMUNICATION',
-            items: [
-                {
-                    title: 'Tenant Notices',
-                    url: '/admin/notices',
-                    permission: 'view notices',
-                    icon: Megaphone,
-                    isActive: currentUrl.startsWith('/admin/notices'),
-                },
-                {
-                    title: 'Tour Inquiries / Leads',
-                    url: '/admin/contacts',
-                    permission: 'view contacts',
-                    icon: Mail,
-                    isActive: currentUrl.startsWith('/admin/contacts'),
-                },
-            ],
-        },
-        ...(auth?.user?.role === 'admin'
-            ? [
-                  {
-                      category: 'ACCESS CONTROL (RBAC)',
-                      items: [
-                          {
-                              title: 'Roles & Permissions',
-                              url: '/admin/roles',
-                              icon: ShieldCheck,
-                              isActive: currentUrl.startsWith('/admin/roles'),
-                          },
-                          {
-                              title: 'System Users',
-                              url: '/admin/users',
-                              icon: UserCheck,
-                              isActive: currentUrl.startsWith('/admin/users'),
-                          },
-                      ],
-                  },
-              ]
-            : []),
-        {
-            category: 'ACCOUNT & SETTINGS',
-            items: [
-                {
-                    title: 'Profile Settings',
-                    url: '/admin/profile',
-                    icon: User,
-                    isActive: currentUrl.startsWith('/admin/profile'),
-                },
-            ],
-        },
-        {
-            category: 'HELP',
-            items: [
-                {
-                    title: 'User Manual (বাংলা)',
-                    url: '/admin/manual/bn',
-                    icon: BookOpen,
-                    isActive: false,
-                    isExternal: true,
-                },
-                {
-                    title: 'User Manual (English)',
-                    url: '/admin/manual/en',
-                    icon: BookOpen,
-                    isActive: false,
-                    isExternal: true,
-                },
-            ],
-        },
-        {
-            category: 'SHORTCUTS',
-            items: [
-                {
-                    title: 'Public Showcase Site',
-                    url: '/',
-                    icon: Globe,
-                    isActive: false,
-                    isExternal: true,
-                },
-            ],
-        },
-    ];
-
-    // Show only the sections this user may open
-    const navItems = allNavItems
-        .map((section) => ({ ...section, items: section.items.filter((item) => !item.permission || can(item.permission)) }))
-        .filter((section) => section.items.length > 0);
+    const navItems = adminMenu(currentUrl, auth?.user?.role === 'admin', can);
 
     return (
         <div className="flex min-h-screen flex-col bg-[#f4f6f9] font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100 print:block print:min-h-0 print:bg-white print:text-slate-900">
@@ -404,63 +176,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                     {/* Theme Switcher (Light / Dark / System) */}
                     <AppearanceToggleDropdown />
 
-                    {/* User profile dropdown */}
-                    <div className="relative">
-                        <button
-                            onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                            className="flex items-center gap-2 rounded-full p-1 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                            <div className="flex size-8 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-sm">
-                                {auth?.user?.name ? auth.user.name.charAt(0).toUpperCase() : 'A'}
-                            </div>
-                            <span className="hidden max-w-[120px] truncate text-xs font-semibold sm:inline-block">{auth?.user?.name || 'Admin'}</span>
-                            <ChevronDown size={14} className="text-slate-400" />
-                        </button>
-
-                        {isUserDropdownOpen && (
-                            <div
-                                className="absolute right-0 z-50 mt-2 w-48 rounded-md border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-800 dark:bg-slate-900"
-                                onMouseLeave={() => setIsUserDropdownOpen(false)}
-                            >
-                                <div className="border-b border-slate-100 px-4 py-2 dark:border-slate-800">
-                                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{auth?.user?.name}</p>
-                                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{auth?.user?.email}</p>
-                                    <span className="mt-1 inline-block rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800 uppercase dark:bg-blue-900/50 dark:text-blue-200">
-                                        {String(auth?.user?.role || 'User')}
-                                    </span>
-                                </div>
-                                <div className="py-1">
-                                    <Link
-                                        href="/admin/profile"
-                                        onClick={() => setIsUserDropdownOpen(false)}
-                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-                                    >
-                                        <User size={14} className="text-slate-400" />
-                                        <span>Profile Settings</span>
-                                    </Link>
-                                    {auth?.user?.role === 'admin' && (
-                                        <Link
-                                            href="/admin/roles"
-                                            onClick={() => setIsUserDropdownOpen(false)}
-                                            className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-                                        >
-                                            <ShieldCheck size={14} className="text-slate-400" />
-                                            <span>Manage RBAC</span>
-                                        </Link>
-                                    )}
-                                </div>
-                                <div className="border-t border-slate-100 dark:border-slate-800">
-                                    <button
-                                        onClick={handleLogout}
-                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                                    >
-                                        <LogOut size={14} />
-                                        <span>Sign Out</span>
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                    <UserMenu user={auth?.user} />
                 </div>
             </header>
 
@@ -634,76 +350,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }: Admin
                 </div>
             </div>
 
-            {/* Mobile Bottom Navigation Bar (App-like Navigation Dock) */}
-            <nav className="fixed right-0 bottom-0 left-0 z-50 flex h-14 items-center justify-around border-t border-slate-200 bg-white/95 px-2 py-1 shadow-lg backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/95 print:hidden">
-                <Link
-                    href="/dashboard"
-                    className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                        currentUrl === '/dashboard'
-                            ? 'text-blue-600 dark:text-blue-400'
-                            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                >
-                    <LayoutGrid size={18} />
-                    <span>Dashboard</span>
-                </Link>
-
-                <Can permission="view flats">
-                    <Link
-                        href="/admin/flats"
-                        className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                            currentUrl.startsWith('/admin/flats')
-                                ? 'text-blue-600 dark:text-blue-400'
-                                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                    >
-                        <Building2 size={18} />
-                        <span>Flats</span>
-                    </Link>
-                </Can>
-
-                <Can permission="view invoices">
-                    <Link
-                        href="/admin/invoices"
-                        className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                            currentUrl.startsWith('/admin/invoices')
-                                ? 'text-blue-600 dark:text-blue-400'
-                                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                    >
-                        <Receipt size={18} />
-                        <span>Invoices</span>
-                    </Link>
-                </Can>
-
-                <Can permission="view tenants">
-                    <Link
-                        href="/admin/tenants"
-                        className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                            currentUrl.startsWith('/admin/tenants')
-                                ? 'text-blue-600 dark:text-blue-400'
-                                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                    >
-                        <Users size={18} />
-                        <span>Tenants</span>
-                    </Link>
-                </Can>
-
-                <button
-                    onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-                    className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                        isMobileMenuOpen
-                            ? 'text-blue-600 dark:text-blue-400'
-                            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                    title="Toggle Menu"
-                    aria-label="Toggle navigation menu"
-                >
-                    <Menu size={18} />
-                    <span>Menu</span>
-                </button>
-            </nav>
+            <BottomNav currentUrl={currentUrl} isMenuOpen={isMobileMenuOpen} onToggleMenu={() => setIsMobileMenuOpen((prev) => !prev)} />
         </div>
     );
 }

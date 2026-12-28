@@ -168,6 +168,10 @@ Route::middleware(['auth', 'auth.session', 'staff'])->group(function () {
     });
 });
 
+// The former settings pages, now one profile page. The theme is chosen in the top bar.
+Route::get('settings/{page?}', fn () => to_route('admin.profile.edit'))
+    ->whereIn('page', ['profile', 'password', 'appearance'])
+    ->middleware(['auth', 'auth.session', 'staff']);
+
 require __DIR__.'/portal.php';
-require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

@@ -66,11 +66,11 @@ The portal works on phones, supports light and dark themes, and can be installed
 | Styling | Tailwind CSS 4, Radix UI, an AdminLTE 3 inspired layout |
 | Permissions | spatie/laravel-permission |
 | Database | MySQL or MariaDB; SQLite for tests |
-| Tooling | Vite 6, Pest, Pint, ESLint, Prettier |
+| Tooling | Vite 6, Pest, Vitest, Pint, ESLint, Prettier |
 
 ## Getting started
 
-You need PHP 8.2 or newer, Composer 2, Node.js 20 or newer, and MySQL or MariaDB. XAMPP works.
+You need PHP 8.2 or newer, Composer 2, Node.js 22.22 or newer, and MySQL or MariaDB. XAMPP works.
 
 ```bash
 git clone https://github.com/Tauhid219/House-Rental-Management-System.git
@@ -121,13 +121,16 @@ Tenants have a portal of their own at `/my`, in Bangla. Staff turn it on from th
 
 ```bash
 php artisan test          # Runs on in-memory SQLite; your database is not touched
+npm test                  # Frontend tests, in tests/Frontend
 vendor/bin/pint --test    # PHP style
-npx tsc --noEmit          # TypeScript
-npx eslint .              # JavaScript and TypeScript lint
+npm run types             # TypeScript
+npm run lint:check        # JavaScript and TypeScript lint
 npm run format:check      # Frontend formatting
 ```
 
-GitHub Actions runs the test suite and the linters on every push and pull request to `main`.
+On Windows, start the frontend tests from a folder path with a capital drive letter (`C:\`, not `c:\`), or Vitest stops with "failed to find the runner".
+
+GitHub Actions runs the tests, these checks, `composer audit` and `npm audit` on every push and pull request to `main`. It reports problems and does not fix them.
 
 ## Deployment
 

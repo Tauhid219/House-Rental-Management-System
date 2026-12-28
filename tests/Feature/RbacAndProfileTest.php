@@ -99,6 +99,33 @@ class RbacAndProfileTest extends TestCase
         $this->assertTrue($this->managerRole->fresh()->hasPermissionTo('view roles'));
     }
 
+    public function test_renaming_a_role_renames_it_for_its_users(): void
+    {
+        $role = Role::create(['name' => 'auditor', 'guard_name' => 'web']);
+        $member = User::factory()->create(['role' => 'auditor']);
+        $this->assertTrue($member->hasRole('auditor'));
+
+        $this->actingAs($this->adminUser)->put("/admin/roles/{$role->id}", ['name' => 'Accountant', 'permissions' => ['view flats']])
+            ->assertRedirect('/admin/roles');
+
+        $this->assertSame('accountant', $member->fresh()->role);
+        $this->assertTrue($member->fresh()->hasRole('accountant'));
+        $this->assertSame('manager', $this->managerUser->fresh()->role);
+        $this->flushSession();
+        $this->actingAs($member->fresh())->get('/admin/flats')->assertOk();
+    }
+
+    public function test_a_failed_role_change_leaves_both_places_as_they_were(): void
+    {
+        User::updating(fn () => throw new \RuntimeException('The database failed.'));
+
+        $this->actingAs($this->adminUser)->patch("/admin/users/{$this->managerUser->id}/role", ['role' => 'admin'])->assertStatus(500);
+
+        $this->assertSame('manager', $this->managerUser->fresh()->role);
+        $this->assertTrue($this->managerUser->fresh()->hasRole('manager'));
+        $this->assertFalse($this->managerUser->fresh()->hasRole('admin'));
+    }
+
     public function test_system_default_roles_cannot_be_deleted(): void
     {
         $response = $this->actingAs($this->adminUser)->delete("/admin/roles/{$this->adminRole->id}");
@@ -171,6 +198,26 @@ class RbacAndProfileTest extends TestCase
         $this->assertEquals('Updated Admin Name', $freshUser->name);
         $this->assertEquals('admin-updated@skyline.com', $freshUser->email);
         $this->assertEquals('+8801700009999', $freshUser->phone);
+    }
+
+    public function test_only_a_changed_email_loses_its_verification(): void
+    {
+        $this->actingAs($this->adminUser)->patch('/admin/profile', ['name' => 'New Name', 'email' => 'admin@skyline.com']);
+        $this->assertNotNull($this->adminUser->fresh()->email_verified_at);
+
+        $this->patch('/admin/profile', ['name' => 'New Name', 'email' => 'other@skyline.com']);
+        $this->assertNull($this->adminUser->fresh()->email_verified_at);
+    }
+
+    public function test_the_old_settings_pages_lead_to_the_profile_page(): void
+    {
+        $this->get('/settings/profile')->assertRedirect('/login');
+
+        $this->actingAs($this->managerUser);
+        foreach (['/settings', '/settings/profile', '/settings/password', '/settings/appearance'] as $url) {
+            $this->get($url)->assertRedirect('/admin/profile');
+        }
+        $this->put('/settings/password')->assertStatus(405);
     }
 
     public function test_user_can_update_password(): void

@@ -1,1 +1,0 @@
-import{K as r,j as t}from"./app-gMBRG9Jq.js";function o(){const{auth:n}=r().props;return s=>n.permissions.includes(s)}function e({permission:n,children:s}){return o()(n)?t.jsx(t.Fragment,{children:s}):null}export{e as C,o as u};

@@ -1,38 +1,12 @@
 import AdminCard from '@/components/admin/admin-card';
+import BatchInvoiceDialog from '@/components/admin/invoice/batch-invoice-dialog';
+import InvoiceList, { type InvoiceItem } from '@/components/admin/invoice/invoice-list';
 import Can from '@/components/can';
 import AdminLayout from '@/layouts/admin-layout';
-import { toDateInput } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
-import { Link, router, useForm } from '@inertiajs/react';
-import { CreditCard, ExternalLink, PlusCircle, Receipt, Trash2, X, Zap } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { CreditCard, PlusCircle, Receipt, Zap } from 'lucide-react';
 import React, { useState } from 'react';
-
-interface InvoiceItem {
-    id: number;
-    invoice_no: string;
-    billing_month: string;
-    rent_amount: number | string;
-    utility_charges: number | string;
-    other_charges: number | string;
-    discount: number | string;
-    total_payable: number | string;
-    paid_amount: number | string;
-    due_amount: number;
-    due_date?: string;
-    status: 'unpaid' | 'partially_paid' | 'paid';
-    tenant?: {
-        id: number;
-        name: string;
-        phone: string;
-    };
-    lease?: {
-        flat?: {
-            id: number;
-            flat_number: string;
-            floor: string;
-        };
-    };
-}
 
 interface PaginationLink {
     url: string | null;
@@ -77,20 +51,6 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
     const [billingMonth, setBillingMonth] = useState(filters.billing_month || 'all');
     const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
 
-    // Batch generator form state
-    const {
-        data: batchData,
-        setData: setBatchData,
-        post: postBatch,
-        processing: batchProcessing,
-        errors: batchErrors,
-        reset: resetBatch,
-    } = useForm({
-        billing_month: currentMonth,
-        due_date: toDateInput(new Date(new Date().getFullYear(), new Date().getMonth(), 7)),
-        other_charges: 0,
-    });
-
     const handleFilterSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         router.get(
@@ -102,22 +62,6 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
             },
             { preserveState: true },
         );
-    };
-
-    const handleBatchSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        postBatch('/admin/invoices/batch', {
-            onSuccess: () => {
-                setIsBatchModalOpen(false);
-                resetBatch();
-            },
-        });
-    };
-
-    const handleDelete = (invoice: InvoiceItem) => {
-        if (confirm(`Are you sure you want to delete Invoice ${invoice.invoice_no}? This cannot be undone.`)) {
-            router.delete(`/admin/invoices/${invoice.id}`);
-        }
     };
 
     return (
@@ -253,204 +197,7 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
                 variant="primary"
                 noPadding
             >
-                {/* Mobile Card View (md:hidden) */}
-                <div className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
-                    {invoices.data.length === 0 ? (
-                        <div className="p-6 text-center text-xs text-slate-400">No invoices matching the selected criteria.</div>
-                    ) : (
-                        invoices.data.map((inv) => (
-                            <div key={inv.id} className="space-y-3 p-4">
-                                {/* Header: Invoice # + Status Badge */}
-                                <div className="flex items-start justify-between">
-                                    <div>
-                                        <Link
-                                            href={`/admin/invoices/${inv.id}`}
-                                            className="font-mono text-xs font-bold text-blue-600 hover:underline"
-                                        >
-                                            {inv.invoice_no}
-                                        </Link>
-                                        <span className="block text-[11px] text-slate-400">Month: {inv.billing_month}</span>
-                                    </div>
-                                    <span
-                                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
-                                            inv.status === 'paid'
-                                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                : inv.status === 'partially_paid'
-                                                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                                                  : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                                        }`}
-                                    >
-                                        {inv.status.replace('_', ' ')}
-                                    </span>
-                                </div>
-
-                                {/* Resident & Flat */}
-                                <div className="text-xs">
-                                    <span className="font-semibold text-slate-900 dark:text-white">{inv.tenant?.name || 'Unassigned'}</span>
-                                    <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-                                        Flat {inv.lease?.flat?.flat_number} ({inv.lease?.flat?.floor})
-                                    </span>
-                                </div>
-
-                                {/* Financial Micro-Grid */}
-                                <div className="grid grid-cols-3 gap-2 rounded-md bg-slate-50 p-2 text-center text-xs dark:bg-slate-800/60">
-                                    <div>
-                                        <span className="block text-[10px] font-medium text-slate-400 uppercase">Total</span>
-                                        <span className="font-bold text-slate-900 dark:text-white">
-                                            ৳{Number(inv.total_payable).toLocaleString()}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <span className="block text-[10px] font-medium text-emerald-600 uppercase">Paid</span>
-                                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                                            ৳{Number(inv.paid_amount).toLocaleString()}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <span className="block text-[10px] font-medium text-rose-600 uppercase">Due</span>
-                                        <span className="font-bold text-rose-600 dark:text-rose-400">৳{Number(inv.due_amount).toLocaleString()}</span>
-                                    </div>
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="flex items-center gap-2 pt-1">
-                                    <Link
-                                        href={`/admin/invoices/${inv.id}`}
-                                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-slate-100 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                                    >
-                                        <ExternalLink size={14} />
-                                        <span>View / PDF</span>
-                                    </Link>
-                                    {inv.status !== 'paid' && (
-                                        <Can permission="create payments">
-                                            <Link
-                                                href={`/admin/payments/create?invoice_id=${inv.id}`}
-                                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-emerald-600 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-                                            >
-                                                <CreditCard size={14} />
-                                                <span>Collect</span>
-                                            </Link>
-                                        </Can>
-                                    )}
-                                    {Number(inv.paid_amount) === 0 && (
-                                        <Can permission="delete invoices">
-                                            <button
-                                                onClick={() => handleDelete(inv)}
-                                                title="Delete Invoice"
-                                                className="rounded p-2 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                            >
-                                                <Trash2 size={15} />
-                                            </button>
-                                        </Can>
-                                    )}
-                                </div>
-                            </div>
-                        ))
-                    )}
-                </div>
-
-                {/* Desktop Table View (hidden md:block) */}
-                <div className="hidden overflow-x-auto md:block">
-                    <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-                        <thead className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-800/60">
-                            <tr>
-                                <th className="px-5 py-3.5">Invoice # & Month</th>
-                                <th className="px-5 py-3.5">Resident & Flat</th>
-                                <th className="px-5 py-3.5">Total Invoiced</th>
-                                <th className="px-5 py-3.5">Paid Amount</th>
-                                <th className="px-5 py-3.5">Balance Due</th>
-                                <th className="px-5 py-3.5 text-center">Status</th>
-                                <th className="px-5 py-3.5 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {invoices.data.length === 0 ? (
-                                <tr>
-                                    <td colSpan={7} className="py-8 text-center text-slate-400">
-                                        No invoices matching the selected criteria.
-                                    </td>
-                                </tr>
-                            ) : (
-                                invoices.data.map((inv) => (
-                                    <tr key={inv.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                                        <td className="px-5 py-3.5">
-                                            <Link
-                                                href={`/admin/invoices/${inv.id}`}
-                                                className="block font-mono text-xs font-bold text-blue-600 hover:underline"
-                                            >
-                                                {inv.invoice_no}
-                                            </Link>
-                                            <span className="text-[11px] text-slate-400">Month: {inv.billing_month}</span>
-                                        </td>
-                                        <td className="px-5 py-3.5">
-                                            <div className="font-semibold text-slate-900 dark:text-white">{inv.tenant?.name || 'Unassigned'}</div>
-                                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                                Flat {inv.lease?.flat?.flat_number} ({inv.lease?.flat?.floor})
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white">
-                                            ৳{Number(inv.total_payable).toLocaleString()}
-                                        </td>
-                                        <td className="px-5 py-3.5 font-medium text-emerald-600 dark:text-emerald-400">
-                                            ৳{Number(inv.paid_amount).toLocaleString()}
-                                        </td>
-                                        <td className="px-5 py-3.5 font-bold text-rose-600 dark:text-rose-400">
-                                            ৳{Number(inv.due_amount).toLocaleString()}
-                                        </td>
-                                        <td className="px-5 py-3.5 text-center">
-                                            <span
-                                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
-                                                    inv.status === 'paid'
-                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                        : inv.status === 'partially_paid'
-                                                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                                                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                                                }`}
-                                            >
-                                                {inv.status.replace('_', ' ')}
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3.5 text-right">
-                                            <div className="flex items-center justify-end gap-1.5">
-                                                <Link
-                                                    href={`/admin/invoices/${inv.id}`}
-                                                    title="View Printable Invoice"
-                                                    className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                                                >
-                                                    <ExternalLink size={13} />
-                                                    <span>View</span>
-                                                </Link>
-                                                {inv.status !== 'paid' && (
-                                                    <Can permission="create payments">
-                                                        <Link
-                                                            href={`/admin/payments/create?invoice_id=${inv.id}`}
-                                                            title="Collect Payment"
-                                                            className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-                                                        >
-                                                            <CreditCard size={13} />
-                                                            <span>Collect</span>
-                                                        </Link>
-                                                    </Can>
-                                                )}
-                                                {Number(inv.paid_amount) === 0 && (
-                                                    <Can permission="delete invoices">
-                                                        <button
-                                                            onClick={() => handleDelete(inv)}
-                                                            title="Delete Invoice"
-                                                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800"
-                                                        >
-                                                            <Trash2 size={14} />
-                                                        </button>
-                                                    </Can>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                <InvoiceList invoices={invoices.data} />
 
                 {/* Pagination */}
                 {invoices.last_page > 1 && (
@@ -479,94 +226,7 @@ export default function InvoicesIndex({ invoices, filters, stats, billingMonths,
             </AdminCard>
 
             {/* Batch Invoicing Modal */}
-            {isBatchModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-                    <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-                            <div className="flex items-center gap-2">
-                                <Zap size={18} className="text-indigo-600" />
-                                <h3 className="text-base font-bold text-slate-900 dark:text-white">Batch Generate Monthly Invoices</h3>
-                            </div>
-                            <button
-                                onClick={() => setIsBatchModalOpen(false)}
-                                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleBatchSubmit} className="mt-4 space-y-4">
-                            <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                                Automatically creates monthly rent invoices for <strong>all currently active leases</strong>. Active units that
-                                already have an invoice generated for the selected month will be safely skipped. Rent, service charge and the other
-                                fixed charges come from each lease.
-                            </p>
-
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div>
-                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                        Billing Month (YYYY-MM) *
-                                    </label>
-                                    <input
-                                        type="month"
-                                        value={batchData.billing_month}
-                                        onChange={(e) => setBatchData('billing_month', e.target.value)}
-                                        className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                        required
-                                    />
-                                    {batchErrors.billing_month && <p className="mt-1 text-[11px] text-rose-600">{batchErrors.billing_month}</p>}
-                                </div>
-
-                                <div>
-                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Payment Due Date *</label>
-                                    <input
-                                        type="date"
-                                        value={batchData.due_date}
-                                        onChange={(e) => setBatchData('due_date', e.target.value)}
-                                        className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                        required
-                                    />
-                                    {batchErrors.due_date && <p className="mt-1 text-[11px] text-rose-600">{batchErrors.due_date}</p>}
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div>
-                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                        Other Charges for Every Bill (৳)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="100"
-                                        value={batchData.other_charges}
-                                        onChange={(e) => setBatchData('other_charges', Number(e.target.value))}
-                                        className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsBatchModalOpen(false)}
-                                    className="rounded border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={batchProcessing}
-                                    className="inline-flex items-center gap-1.5 rounded bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
-                                >
-                                    <Zap size={14} />
-                                    <span>{batchProcessing ? 'Generating Invoices...' : 'Generate Invoices'}</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+            {isBatchModalOpen && <BatchInvoiceDialog currentMonth={currentMonth} onClose={() => setIsBatchModalOpen(false)} />}
         </AdminLayout>
     );
 }

@@ -51,3 +51,6 @@ jobs:
 
       - name: Tests
         run: ./vendor/bin/pest
+
+      - name: Frontend Tests
+        run: npm test

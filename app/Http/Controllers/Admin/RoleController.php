@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
@@ -131,7 +132,11 @@ class RoleController extends Controller
 
         if (! $isProtected && isset($validated['name'])) {
             $role->name = strtolower(trim($validated['name']));
-            $role->save();
+            DB::transaction(function () use ($role) {
+                $role->save();
+                // users.role repeats the name of the user's role
+                $role->users()->update(['role' => $role->name]);
+            });
         }
 
         // If it's the admin role, ensure critical RBAC permissions are always retained to prevent lockout
