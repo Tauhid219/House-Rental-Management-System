@@ -43,7 +43,9 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            foreach ($this->limits() as [$key, , $seconds]) {
+                RateLimiter::hit($key, $seconds);
+            }
 
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
@@ -61,7 +63,9 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        foreach ($this->limits() as [$key]) {
+            RateLimiter::clear($key);
+        }
     }
 
     /**
@@ -71,27 +75,33 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
+        foreach ($this->limits() as [$key, $allowed]) {
+            if (! RateLimiter::tooManyAttempts($key, $allowed)) {
+                continue;
+            }
+
+            event(new Lockout($this));
+
+            $seconds = RateLimiter::availableIn($key);
+
+            throw ValidationException::withMessages([
+                'email' => __('auth.throttle', [
+                    'seconds' => $seconds,
+                    'minutes' => ceil($seconds / 60),
+                ]),
+            ]);
         }
-
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'email' => __('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * The second limit stops guessing at one account from many addresses.
+     *
+     * @return list<array{string, int, int}> key, allowed failures, seconds
      */
-    public function throttleKey(): string
+    private function limits(): array
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        $account = 'staff-login:'.Str::transliterate(Str::lower($this->string('email')));
+
+        return [["{$account}|{$this->ip()}", 5, 60], [$account, 30, 3600]];
     }
 }

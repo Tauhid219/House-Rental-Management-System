@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Money;
 use Illuminate\Foundation\Http\FormRequest;
 
 class BatchGenerateInvoiceRequest extends FormRequest
@@ -16,7 +17,7 @@ class BatchGenerateInvoiceRequest extends FormRequest
         return [
             'billing_month' => ['required', 'string', 'date_format:Y-m'],
             'due_date' => ['required', 'date'],
-            'other_charges' => ['nullable', 'numeric', 'min:0'],
+            'other_charges' => ['nullable', ...Money::partRules()],
         ];
     }
 }

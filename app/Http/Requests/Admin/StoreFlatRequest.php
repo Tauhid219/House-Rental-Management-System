@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Money;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreFlatRequest extends FormRequest
@@ -25,7 +26,7 @@ class StoreFlatRequest extends FormRequest
             'water_meter_no' => ['nullable', 'string', 'max:100'],
             'gas_meter_no' => ['nullable', 'string', 'max:100'],
             'gas_card_no' => ['nullable', 'string', 'max:100'],
-            'rent_cost' => ['required', 'numeric', 'min:0'],
+            'rent_cost' => ['required', ...Money::partRules()],
             'status' => ['required', 'in:vacant,maintenance'], // "occupied" is set by creating a lease
             'description' => ['nullable', 'string', 'max:3000'],
             'amenities' => ['nullable', 'array'],

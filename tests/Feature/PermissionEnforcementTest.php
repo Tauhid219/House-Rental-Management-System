@@ -15,17 +15,6 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-function staffWith(string ...$permissions): User
-{
-    $role = Role::findOrCreate('caretaker', 'web');
-    foreach ($permissions as $permission) {
-        Permission::findOrCreate($permission, 'web');
-    }
-    $role->syncPermissions($permissions);
-
-    return User::factory()->create(['role' => 'caretaker']);
-}
-
 /** @return array<string, int> placeholder => id */
 function createPortalRecords(): array
 {

@@ -24,8 +24,7 @@ interface AdvanceInvoiceShowProps {
             id: number;
             name: string;
             phone: string;
-            nid_passport: string;
-            occupation?: string;
+            nid_passport?: string;
             job_office_name?: string;
         };
         flat?: {
@@ -141,7 +140,7 @@ export default function AdvanceInvoiceShow({ advanceInvoice }: AdvanceInvoiceSho
                         <div className="mt-2 space-y-1">
                             <p className="text-sm font-bold text-slate-900 dark:text-white">{advanceInvoice.tenant?.name}</p>
                             <p>Phone: {advanceInvoice.tenant?.phone}</p>
-                            <p className="font-mono">NID: {advanceInvoice.tenant?.nid_passport}</p>
+                            {advanceInvoice.tenant?.nid_passport && <p className="font-mono">NID: {advanceInvoice.tenant.nid_passport}</p>}
                             {advanceInvoice.tenant?.job_office_name && <p>Workplace: {advanceInvoice.tenant.job_office_name}</p>}
                         </div>
                     </div>

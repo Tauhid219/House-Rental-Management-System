@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Lease;
+use App\Support\Money;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -19,7 +20,7 @@ class StoreAdvanceInvoiceRequest extends FormRequest
             'lease_id' => ['nullable', 'exists:leases,id'],
             'tenant_id' => ['required', 'exists:tenants,id'],
             'flat_id' => ['required', 'exists:flats,id'],
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', ...Money::rules(min: '1')],
             'payment_method' => ['required', 'in:cash,cheque,mfs,bank,other'],
             'transaction_id' => ['nullable', 'string', 'max:100'],
             'payment_date' => ['required', 'date'],

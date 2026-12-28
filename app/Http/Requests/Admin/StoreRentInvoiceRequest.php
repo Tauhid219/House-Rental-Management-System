@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Money;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRentInvoiceRequest extends FormRequest
@@ -17,19 +18,19 @@ class StoreRentInvoiceRequest extends FormRequest
             'lease_id' => ['required', 'exists:leases,id'],
             'billing_month' => ['required', 'string', 'date_format:Y-m'],
             'rent_amount' => ['required', 'numeric', 'min:0'],
-            'water_bill' => ['nullable', 'numeric', 'min:0'],
-            'service_charge' => ['nullable', 'numeric', 'min:0'],
-            'gas_bill' => ['nullable', 'numeric', 'min:0'],
+            'water_bill' => ['nullable', ...Money::partRules()],
+            'service_charge' => ['nullable', ...Money::partRules()],
+            'gas_bill' => ['nullable', ...Money::partRules()],
             'gas_type' => ['nullable', 'string', 'in:prepaid,billed'],
-            'electricity_bill' => ['nullable', 'numeric', 'min:0'],
+            'electricity_bill' => ['nullable', ...Money::partRules()],
             'electricity_type' => ['nullable', 'string', 'in:prepaid,billed'],
-            'internet_bill' => ['nullable', 'numeric', 'min:0'],
-            'guard_bill' => ['nullable', 'numeric', 'min:0'],
+            'internet_bill' => ['nullable', ...Money::partRules()],
+            'guard_bill' => ['nullable', ...Money::partRules()],
             'utility_charges' => ['nullable', 'numeric', 'min:0'],
-            'other_charges' => ['nullable', 'numeric', 'min:0'],
+            'other_charges' => ['nullable', ...Money::partRules()],
             'other_charges_description' => ['nullable', 'string', 'max:255'],
-            'discount' => ['nullable', 'numeric', 'min:0'],
-            'advance_adjustment' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
+            'discount' => ['nullable', ...Money::rules()],
+            'advance_adjustment' => ['nullable', ...Money::rules()],
             'due_date' => ['nullable', 'date'],
         ];
     }

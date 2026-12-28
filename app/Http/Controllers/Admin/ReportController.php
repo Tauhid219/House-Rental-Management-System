@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\Maintenance;
 use App\Models\Payment;
 use App\Models\RentInvoice;
+use App\Support\DateFilter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -58,12 +59,12 @@ class ReportController extends Controller
 
     public function collection(Request $request): Response
     {
-        $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
-        $endDate = $request->input('end_date', now()->toDateString());
+        $startDate = DateFilter::get($request, 'start_date', now()->startOfMonth()->toDateString());
+        $endDate = DateFilter::get($request, 'end_date', now()->toDateString());
         $method = $request->input('payment_method', 'all');
 
         $query = Payment::notVoided()
-            ->with(['invoice.tenant', 'lease.flat', 'receivedBy'])
+            ->with(['invoice.tenant:id,name,phone', 'lease:id,flat_id', 'lease.flat:id,flat_number,floor', 'receivedBy:id,name'])
             ->whereBetween('payment_date', [$startDate, $endDate]);
 
         if ($method !== 'all' && in_array($method, ['cash', 'bank', 'bkash', 'nagad'])) {
@@ -98,7 +99,7 @@ class ReportController extends Controller
     {
         $query = RentInvoice::query()
             ->whereIn('status', ['unpaid', 'partially_paid'])
-            ->with(['tenant', 'lease.flat']);
+            ->with(['tenant:id,name,phone', 'lease:id,flat_id', 'lease.flat:id,flat_number,floor']);
 
         if ($request->filled('month')) {
             $query->where('billing_month', $request->input('month'));
@@ -151,8 +152,8 @@ class ReportController extends Controller
 
     public function incomeExpense(Request $request): Response
     {
-        $startDate = $request->input('start_date', now()->startOfYear()->toDateString());
-        $endDate = $request->input('end_date', now()->toDateString());
+        $startDate = DateFilter::get($request, 'start_date', now()->startOfYear()->toDateString());
+        $endDate = DateFilter::get($request, 'end_date', now()->toDateString());
 
         $income = $this->income($startDate, $endDate);
         $totalIncome = array_sum($income);

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -67,17 +68,15 @@ class User extends Authenticatable
         return ['password'];
     }
 
+    /** Ends every other session: `auth.session` compares password hashes, and the new token voids "remember me". */
+    public function changePassword(string $password): void
+    {
+        $this->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
-    }
-
-    public function isLastActiveAdmin(): bool
-    {
-        return $this->isAdmin() && ! static::where('role', 'admin')
-            ->where('status', 'active')
-            ->whereKeyNot($this->getKey())
-            ->exists();
     }
 
     public function isManager(): bool

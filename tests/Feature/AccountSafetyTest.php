@@ -9,25 +9,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
-test('the last active admin cannot delete their own account', function () {
-    $admin = User::factory()->admin()->create();
-    User::factory()->admin()->inactive()->create();
-
-    $this->actingAs($admin)->delete('/settings/profile', ['password' => 'password'])->assertSessionHasErrors('password');
-
-    $this->assertAuthenticated();
-    expect($admin->fresh())->not->toBeNull();
-});
-
-test('an admin can delete their account while another active admin remains', function () {
-    $admin = User::factory()->admin()->create();
-    User::factory()->admin()->create();
-
-    $this->actingAs($admin)->delete('/settings/profile', ['password' => 'password'])->assertRedirect('/');
-
-    expect($admin->fresh())->toBeNull();
-});
-
 test('demo accounts never get a password published in the repository', function () {
     $this->seed(DatabaseSeeder::class);
 

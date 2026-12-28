@@ -7,8 +7,7 @@ interface Tenant {
     id: number;
     name: string;
     phone: string;
-    email: string | null;
-    nid_passport: string;
+    nid_passport?: string;
 }
 
 interface Flat {
@@ -116,7 +115,7 @@ export default function PaymentReceipt({ payment }: Props) {
                     <span className="block text-[10px] font-bold tracking-wider text-slate-400 uppercase">Received From (Resident):</span>
                     <p className="text-sm font-bold text-slate-900 print:text-xs">{tenant ? tenant.name : 'Unknown Resident'}</p>
                     <p className="text-slate-600">Phone: {tenant ? tenant.phone : 'N/A'}</p>
-                    <p className="text-[11px] text-slate-500">NID / Passport: {tenant ? tenant.nid_passport : 'N/A'}</p>
+                    {tenant?.nid_passport && <p className="text-[11px] text-slate-500">NID / Passport: {tenant.nid_passport}</p>}
                 </div>
 
                 <div className="space-y-1 sm:text-right print:text-right">

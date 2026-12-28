@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\StoreRentInvoiceRequest;
 use App\Models\Lease;
 use App\Models\RentInvoice;
 use App\Support\DocumentNumber;
+use App\Support\Money;
 use App\Support\MonthlyBilling;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,7 @@ class RentInvoiceController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = RentInvoice::query()->with(['tenant', 'lease.flat']);
+        $query = RentInvoice::query()->with(['tenant:id,name,phone', 'lease:id,flat_id', 'lease.flat:id,flat_number,floor']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -78,7 +79,7 @@ class RentInvoiceController extends Controller
     public function create(): Response
     {
         $activeLeases = Lease::where('status', 'active')
-            ->with(['tenant', 'flat', 'renewals'])
+            ->with(['tenant:id,name', 'flat', 'renewals'])
             ->get()
             ->each(fn (Lease $lease) => $lease->setAttribute('advance_balance', $lease->advanceBalance()));
 
@@ -205,7 +206,7 @@ class RentInvoiceController extends Controller
 
     public function show(RentInvoice $invoice): Response
     {
-        $invoice->load(['tenant', 'lease.flat', 'payments.receivedBy']);
+        $invoice->load(['tenant:id,name,phone', 'lease:id,flat_id,start_date', 'lease.flat', 'payments.receivedBy:id,name']);
 
         return Inertia::render('admin/invoices/show', [
             'invoice' => $invoice,
@@ -217,7 +218,7 @@ class RentInvoiceController extends Controller
      */
     public function adjustAdvance(Request $request, RentInvoice $invoice): RedirectResponse
     {
-        $data = $request->validate(['amount' => ['required', 'numeric', 'min:0', 'decimal:0,2']]);
+        $data = $request->validate(['amount' => ['required', ...Money::rules()]]);
         $amount = (float) $data['amount'];
 
         DB::transaction(function () use ($invoice, $amount) {

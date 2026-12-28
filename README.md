@@ -132,6 +132,7 @@ GitHub Actions runs the test suite and the linters on every push and pull reques
 ## Deployment
 
 1. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, and your database and mail settings in `.env`.
+   When `APP_URL` starts with `https://`, plain http requests are redirected to https and session cookies are sent over https only. `FORCE_HTTPS=false` turns the redirect off.
 2. Point the web server at the `public/` directory.
 3. Run:
 
@@ -143,7 +144,7 @@ php artisan admin:create
 php artisan optimize
 ```
 
-`admin:create` asks for the first administrator's name, email and password. Demo accounts and demo data are never created in production.
+`admin:create` asks for the first administrator's name, email and password (at least 12 characters, like every staff password). Demo accounts and demo data are never created in production.
 
 Tenant and lease documents may be up to 2 MB, which PHP's default `upload_max_filesize` allows. Expense vouchers may be up to 5 MB, which needs `upload_max_filesize` of 5 MB and `post_max_size` of 6 MB.
 

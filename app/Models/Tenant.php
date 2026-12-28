@@ -44,6 +44,12 @@ class Tenant extends Model
         'adult_members' => 'array',
     ];
 
+    /** What a receipt or a list to choose from shows; the NID only to those who may open the tenants' own pages. */
+    public static function receiptColumns(User $viewer): string
+    {
+        return $viewer->can('view tenants') ? 'id,name,phone,nid_passport,job_office_name' : 'id,name,phone';
+    }
+
     protected static function booted(): void
     {
         static::deleted(function (Tenant $tenant) {

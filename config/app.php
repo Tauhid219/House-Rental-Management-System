@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Sends every http request to https; on by itself when APP_URL starts with https://
+    'force_https' => env('FORCE_HTTPS', str_starts_with((string) env('APP_URL'), 'https://')),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

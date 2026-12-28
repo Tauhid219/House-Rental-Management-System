@@ -2,7 +2,7 @@ import AdminCard from '@/components/admin/admin-card';
 import AdminLayout from '@/layouts/admin-layout';
 import { BreadcrumbItem, SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { CheckCircle2, Eye, EyeOff, Filter, Loader2, Search, Shield, ShieldCheck, Trash2, UserCheck, UserPlus, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Filter, Loader2, Search, Shield, ShieldCheck, UserCheck, UserPlus, X, XCircle } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface RoleOption {
@@ -87,17 +87,6 @@ export default function UsersIndex({ users, roles, filters }: Props) {
         const newStatus = user.status === 'active' ? 'inactive' : 'active';
         if (confirm(`Set status of '${user.name}' to ${newStatus}?`)) {
             router.patch(`/admin/users/${user.id}/status`, { status: newStatus }, { preserveScroll: true });
-        }
-    };
-
-    const handleDeleteUser = (user: UserItem) => {
-        if (user.id === auth.user.id) {
-            alert('Security Safeguard: You cannot delete your own active administrator account.');
-            return;
-        }
-
-        if (confirm(`Are you sure you want to permanently delete user '${user.name}' (${user.email ?? user.phone})? This action cannot be undone.`)) {
-            router.delete(`/admin/users/${user.id}`, { preserveScroll: true });
         }
     };
 
@@ -343,21 +332,6 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                             Portal access
                                                         </Link>
                                                     )}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDeleteUser(user)}
-                                                        disabled={isLocked}
-                                                        title={
-                                                            user.tenant
-                                                                ? "Managed from the tenant's page"
-                                                                : isCurrentUser
-                                                                  ? 'Cannot delete your own active account'
-                                                                  : 'Delete user account'
-                                                        }
-                                                        className="inline-flex items-center justify-center rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
-                                                    >
-                                                        <Trash2 size={14} />
-                                                    </button>
                                                 </td>
                                             </tr>
                                         );
@@ -504,13 +478,13 @@ export default function UsersIndex({ users, roles, filters }: Props) {
 
                             <div>
                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                    Initial Password <span className="text-rose-500">* (Min 8 characters)</span>
+                                    Initial Password <span className="text-rose-500">* (Min 12 characters)</span>
                                 </label>
                                 <div className="relative mt-1">
                                     <input
                                         type={showPassword ? 'text' : 'password'}
                                         required
-                                        minLength={8}
+                                        minLength={12}
                                         placeholder="••••••••"
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}

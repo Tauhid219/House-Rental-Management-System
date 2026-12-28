@@ -42,7 +42,7 @@ Route::middleware('throttle:5,1')->group(function () {
 | Authenticated Management Routes (Admin & Property Managers)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'staff'])->group(function () {
+Route::middleware(['auth', 'auth.session', 'staff'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -152,7 +152,7 @@ Route::middleware(['auth', 'staff'])->group(function () {
         // Admin Profile & Account Settings
         Route::get('profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('profile', [AdminProfileController::class, 'update'])->name('profile.update');
-        Route::put('profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::put('profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password')->middleware('throttle:6,1,password-change');
 
         // User manual (PDF), for every staff member
         Route::get('manual/{language}', ManualController::class)->name('manual')->whereIn('language', ['bn', 'en']);
@@ -164,7 +164,6 @@ Route::middleware(['auth', 'staff'])->group(function () {
             Route::post('users', [UserManagementController::class, 'store'])->name('users.store');
             Route::patch('users/{user}/role', [UserManagementController::class, 'updateRole'])->name('users.role');
             Route::patch('users/{user}/status', [UserManagementController::class, 'updateStatus'])->name('users.status');
-            Route::delete('users/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
         });
     });
 });

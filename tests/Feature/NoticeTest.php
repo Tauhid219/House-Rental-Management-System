@@ -74,8 +74,9 @@ test('reading is counted per tenant and once', function () {
     $this->actingAs($this->user)->get('/my/notices')->assertOk();
     $this->get('/my/notices')->assertOk();
 
-    expect($this->actingAs($this->admin)->get('/admin/notices')->viewData('page')['props']['notices']['data'][0]['reads_count'])->toBe(1);
     $this->flushSession(); // another person, another browser
+    expect($this->actingAs($this->admin)->get('/admin/notices')->viewData('page')['props']['notices']['data'][0]['reads_count'])->toBe(1);
+    $this->flushSession();
     expect($this->actingAs($this->other->user)->get('/my')->viewData('page')['props']['unreadNotices'])->toBe(1);
 });
 
@@ -101,8 +102,10 @@ test('a deleted notice is gone for tenants', function () {
     $notice = notice();
     $this->actingAs($this->user)->get('/my/notices');
 
+    $this->flushSession(); // another person, another browser
     $this->actingAs($this->admin)->delete("/admin/notices/{$notice->id}")->assertSessionHas('success');
 
+    $this->flushSession();
     expect($this->actingAs($this->user)->get('/my/notices')->viewData('page')['props']['notices'])->toBe([]);
 });
 

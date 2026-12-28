@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Role;
@@ -62,7 +63,7 @@ class UserManagementController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['nullable', 'string', 'max:20'],
             'role' => ['required', 'string', 'exists:roles,name'],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', Password::defaults()],
             'status' => ['required', 'in:active,inactive'],
         ]);
 
@@ -114,7 +115,8 @@ class UserManagementController extends Controller
     }
 
     /**
-     * Update user account status (active/inactive).
+     * Update user account status (active/inactive). Staff who leave are made inactive, never
+     * deleted: payments and refunds keep pointing at whoever handled the money.
      */
     public function updateStatus(Request $request, User $user): RedirectResponse
     {
@@ -134,24 +136,5 @@ class UserManagementController extends Controller
         $user->save();
 
         return back()->with('success', "Account status for '{$user->name}' marked as {$user->status}.");
-    }
-
-    /**
-     * Remove the specified system user.
-     */
-    public function destroy(Request $request, User $user): RedirectResponse
-    {
-        if ($user->id === $request->user()->id) {
-            return back()->with('error', 'You cannot delete your own account.');
-        }
-
-        if ($user->tenant()->exists()) {
-            return back()->with('error', self::TENANT_ACCOUNT);
-        }
-
-        $userName = $user->name;
-        $user->delete();
-
-        return back()->with('success', "User '{$userName}' has been deleted successfully.");
     }
 }

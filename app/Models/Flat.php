@@ -78,6 +78,12 @@ class Flat extends Model
         return $this->hasMany(AdvanceInvoice::class);
     }
 
+    /** An active lease may only be opened on a vacant flat that has no other active lease. */
+    public function isAvailable(): bool
+    {
+        return $this->status === 'vacant' && $this->leases()->where('status', 'active')->doesntExist();
+    }
+
     /**
      * Recompute status from the flat's leases and maintenance tickets, the single source of
      * truth: an active lease means occupied, otherwise an open ticket means maintenance,

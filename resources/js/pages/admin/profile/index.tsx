@@ -219,7 +219,7 @@ export default function AdminProfile({ user }: Props) {
                                         <input
                                             type="password"
                                             required
-                                            placeholder="Minimum 8 characters"
+                                            placeholder="Minimum 12 characters"
                                             value={passwordForm.data.password}
                                             onChange={(e) => passwordForm.setData('password', e.target.value)}
                                             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"

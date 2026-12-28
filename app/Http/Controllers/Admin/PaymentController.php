@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StorePaymentRequest;
 use App\Http\Requests\Admin\VoidRecordRequest;
 use App\Models\Payment;
 use App\Models\RentInvoice;
+use App\Models\Tenant;
 use App\Support\DocumentNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class PaymentController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Payment::query()->with(['invoice.tenant', 'lease.flat', 'receivedBy']);
+        $query = Payment::query()->with(['invoice.tenant:id,name,phone', 'lease:id,flat_id', 'lease.flat:id,flat_number,floor', 'receivedBy:id,name']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -66,7 +67,7 @@ class PaymentController extends Controller
         $preselectedInvoiceId = $request->input('invoice_id');
 
         $dueInvoices = RentInvoice::whereIn('status', ['unpaid', 'partially_paid'])
-            ->with(['tenant', 'lease.flat'])
+            ->with(['tenant:id,name', 'lease:id,flat_id', 'lease.flat:id,flat_number,floor'])
             ->orderBy('due_date', 'asc')
             ->get();
 
@@ -161,12 +162,13 @@ class PaymentController extends Controller
             : back()->with('error', "Payment {$payment->payment_no} is already voided.");
     }
 
-    public function receipt(Payment $payment): Response
+    public function receipt(Request $request, Payment $payment): Response
     {
         $payment->load([
-            'invoice.tenant',
-            'lease.flat',
-            'receivedBy',
+            'invoice.tenant:'.Tenant::receiptColumns($request->user()),
+            'lease:id,flat_id',
+            'lease.flat:id,flat_number,floor',
+            'receivedBy:id,name',
             'voidedBy:id,name',
         ]);
 

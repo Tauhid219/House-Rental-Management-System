@@ -18,7 +18,10 @@ class FlatController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Flat::query()->with('activeLease.tenant');
+        $query = Flat::query()->with([
+            'activeLease' => fn ($lease) => $lease->select(['leases.id', 'leases.flat_id', 'leases.tenant_id']),
+            'activeLease.tenant:id,name,phone',
+        ]);
 
         if ($request->filled('search')) {
             $search = $request->input('search');

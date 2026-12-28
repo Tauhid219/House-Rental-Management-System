@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateLeaseRequest;
 use App\Models\Flat;
 use App\Models\Lease;
 use App\Models\Tenant;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -21,7 +22,7 @@ class LeaseController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Lease::query()->with(['tenant', 'flat', 'renewals']);
+        $query = Lease::query()->with(['tenant:id,name,phone', 'flat:id,flat_number,floor', 'renewals']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -58,7 +59,7 @@ class LeaseController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         $vacantFlats = Flat::where('status', 'vacant')
             ->select(['id', 'flat_number', 'floor', 'bedrooms', 'rent_cost'])
@@ -66,7 +67,7 @@ class LeaseController extends Controller
             ->get();
 
         $tenants = Tenant::where('status', 'active')
-            ->select(['id', 'name', 'phone', 'nid_passport'])
+            ->select(explode(',', Tenant::receiptColumns($request->user())))
             ->orderBy('name')
             ->get();
 
@@ -81,7 +82,15 @@ class LeaseController extends Controller
         $data = $request->validated();
 
         DB::transaction(function () use ($data) {
-            Lease::create($data)->flat->syncStatus();
+            // Checked again under the lock, so two requests cannot both lease the flat
+            $flat = Flat::whereKey($data['flat_id'])->lockForUpdate()->firstOrFail();
+
+            if ($data['status'] === 'active' && ! $flat->isAvailable()) {
+                throw ValidationException::withMessages(['flat_id' => StoreLeaseRequest::FLAT_TAKEN]);
+            }
+
+            Lease::create($data);
+            $flat->syncStatus();
         });
 
         return redirect()->route('admin.leases.index')->with('success', 'Lease agreement created and flat status updated to occupied.');
@@ -93,8 +102,8 @@ class LeaseController extends Controller
     public function show(Lease $lease): Response
     {
         $lease->load([
-            'tenant',
-            'flat',
+            'tenant:id,name,phone',
+            'flat:id,flat_number,floor',
             'invoices' => fn ($query) => $query->orderByDesc('billing_month'),
             'advanceInvoices' => fn ($query) => $query->orderByDesc('payment_date'),
             'advanceRefunds' => fn ($query) => $query->latest('id'),
@@ -128,14 +137,10 @@ class LeaseController extends Controller
      */
     public function update(UpdateLeaseRequest $request, Lease $lease): RedirectResponse
     {
-        if ($lease->status !== 'active') {
-            return $this->refuseClosed($lease);
-        }
-
         $data = $request->validated();
 
         DB::transaction(function () use ($request, $lease, $data) {
-            $locked = Lease::whereKey($lease->id)->lockForUpdate()->firstOrFail();
+            $locked = $this->lockActive($lease);
 
             if (isset($data['advance_paid']) && (float) $data['advance_paid'] !== (float) $locked->advance_paid) {
                 $this->ensureAdvanceCanBecome((float) $data['advance_paid'], $locked, $request->user()->can('refund advances'));
@@ -171,14 +176,10 @@ class LeaseController extends Controller
      */
     public function renew(RenewLeaseRequest $request, Lease $lease): RedirectResponse
     {
-        if ($lease->status !== 'active') {
-            return $this->refuseClosed($lease);
-        }
-
         $data = $request->validated();
 
         DB::transaction(function () use ($request, $lease, $data) {
-            $lease = Lease::whereKey($lease->id)->lockForUpdate()->firstOrFail();
+            $lease = $this->lockActive($lease);
             $endDate = isset($data['end_date']) ? Carbon::parse($data['end_date'])->startOfDay() : null;
 
             $this->ensureRenewalFits($lease, $endDate, (float) $data['monthly_rent'], $data['rent_from']);
@@ -217,6 +218,18 @@ class LeaseController extends Controller
         }
     }
 
+    /** Call inside a transaction: another request may have closed the lease since it was loaded. */
+    private function lockActive(Lease $lease): Lease
+    {
+        $locked = Lease::whereKey($lease->id)->lockForUpdate()->firstOrFail();
+
+        if ($locked->status !== 'active') {
+            throw new HttpResponseException($this->refuseClosed($locked));
+        }
+
+        return $locked;
+    }
+
     private function refuseClosed(Lease $lease): RedirectResponse
     {
         return redirect()->route('admin.leases.show', $lease)->with('error', "Lease #{$lease->id} is closed and can no longer be changed.");
@@ -224,11 +237,8 @@ class LeaseController extends Controller
 
     public function terminate(Lease $lease): RedirectResponse
     {
-        if ($lease->status !== 'active') {
-            return back()->with('error', "Lease #{$lease->id} is already closed.");
-        }
-
-        DB::transaction(function () use ($lease) {
+        $flat = DB::transaction(function () use ($lease) {
+            $lease = $this->lockActive($lease);
             $lease->update([
                 'status' => 'closed',
                 'end_date' => now()->toDateString(),
@@ -236,8 +246,10 @@ class LeaseController extends Controller
 
             // Vacant unless another active lease or an open maintenance ticket still applies
             $lease->flat->syncStatus();
+
+            return $lease->flat;
         });
 
-        return redirect()->route('admin.leases.index')->with('success', "Lease #{$lease->id} terminated. Flat {$lease->flat->flat_number} is now {$lease->flat->status}.");
+        return redirect()->route('admin.leases.index')->with('success', "Lease #{$lease->id} terminated. Flat {$flat->flat_number} is now {$flat->status}.");
     }
 }

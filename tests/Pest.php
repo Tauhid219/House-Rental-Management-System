@@ -6,6 +6,8 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\PortalAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /*
@@ -66,6 +68,18 @@ function advanceLease(float $advance = 30000, string $number = 'B-1', string $st
         'tenant_id' => $tenant->id, 'flat_id' => $flat->id, 'start_date' => '2026-01-01',
         'agreed_monthly_rent' => 16000, 'advance_paid' => $advance, 'status' => $status,
     ]);
+}
+
+/** A staff member who holds only these permissions. */
+function staffWith(string ...$permissions): User
+{
+    $role = Role::findOrCreate('caretaker', 'web');
+    foreach ($permissions as $permission) {
+        Permission::findOrCreate($permission, 'web');
+    }
+    $role->syncPermissions($permissions);
+
+    return User::factory()->create(['role' => 'caretaker']);
 }
 
 function pageProps(string $uri): array

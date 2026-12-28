@@ -21,7 +21,7 @@ interface TenantOption {
     id: number;
     name: string;
     phone: string;
-    nid_passport: string;
+    nid_passport?: string;
 }
 
 interface LeaseOption {
@@ -163,7 +163,8 @@ export default function AdvanceInvoiceCreate({ activeLeases, allTenants, allFlat
                                     >
                                         {allTenants.map((t) => (
                                             <option key={t.id} value={t.id}>
-                                                {t.name} ({t.phone} • NID: {t.nid_passport})
+                                                {t.name} ({t.phone}
+                                                {t.nid_passport && ` • NID: ${t.nid_passport}`})
                                             </option>
                                         ))}
                                     </select>

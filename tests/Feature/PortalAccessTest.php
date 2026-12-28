@@ -164,13 +164,12 @@ test('deleting a tenant deletes the portal account but never a staff account', f
     expect(User::find($account))->toBeNull()->and(User::find($manager->id))->not->toBeNull();
 });
 
-test('the users page cannot change or delete a tenant account', function () {
+test('the users page cannot change a tenant account', function () {
     $user = portalUser();
     $this->delete("/admin/tenants/{$user->tenant->id}/portal-access");
 
     $this->patch("/admin/users/{$user->id}/role", ['role' => 'manager'])->assertSessionHas('error');
     $this->patch("/admin/users/{$user->id}/status", ['status' => 'active'])->assertSessionHas('error');
-    $this->delete("/admin/users/{$user->id}")->assertSessionHas('error');
 
     expect($user->fresh())->role->toBe('tenant')->status->toBe('inactive');
     $this->get('/admin/users')->assertOk();

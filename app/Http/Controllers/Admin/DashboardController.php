@@ -39,7 +39,7 @@ class DashboardController extends Controller
 
         $newContactsCount = Contact::where('status', 'new')->count();
 
-        $recentLeases = Lease::with(['tenant', 'flat', 'renewals'])
+        $recentLeases = Lease::with(['tenant:id,name,phone', 'flat:id,flat_number,floor', 'renewals'])
             ->latest()
             ->take(5)
             ->get()

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Flat;
 use App\Models\Lease;
+use App\Support\Money;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class UpdateFlatRequest extends FormRequest
             'water_meter_no' => ['nullable', 'string', 'max:100'],
             'gas_meter_no' => ['nullable', 'string', 'max:100'],
             'gas_card_no' => ['nullable', 'string', 'max:100'],
-            'rent_cost' => ['required', 'numeric', 'min:0'],
+            'rent_cost' => ['required', ...Money::partRules()],
             'status' => ['required', 'in:vacant,occupied,maintenance', $this->statusMustMatchLease(...)],
             'description' => ['nullable', 'string', 'max:3000'],
             'amenities' => ['nullable', 'array'],

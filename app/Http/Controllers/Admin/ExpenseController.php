@@ -6,18 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreExpenseRequest;
 use App\Http\Requests\Admin\UpdateExpenseRequest;
 use App\Models\Expense;
+use App\Support\DateFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class ExpenseController extends Controller
 {
-    /** Vouchers are financial records: keep them off the public disk. */
-    private const VOUCHER_DISK = 'local';
-
     public function index(Request $request): Response
     {
         $query = Expense::query();
@@ -108,7 +108,7 @@ class ExpenseController extends Controller
 
     public function directInvoice(Request $request): Response
     {
-        $month = $request->input('month', now()->format('Y-m'));
+        $month = DateFilter::get($request, 'month', now()->format('Y-m'), 'Y-m');
 
         $expenses = Expense::where('expense_type', 'direct')
             ->where('expense_date', 'like', "{$month}%")
@@ -126,7 +126,7 @@ class ExpenseController extends Controller
 
     public function indirectInvoice(Request $request): Response
     {
-        $month = $request->input('month', now()->format('Y-m'));
+        $month = DateFilter::get($request, 'month', now()->format('Y-m'), 'Y-m');
 
         $expenses = Expense::where('expense_type', 'indirect')
             ->where('expense_date', 'like', "{$month}%")
@@ -144,15 +144,7 @@ class ExpenseController extends Controller
 
     public function store(StoreExpenseRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-
-        if ($request->hasFile('voucher_file')) {
-            $data['voucher_path'] = $request->file('voucher_file')->store('vouchers', self::VOUCHER_DISK);
-        }
-
-        unset($data['voucher_file']);
-
-        $expense = Expense::create($data);
+        $expense = $this->save(new Expense, $request);
 
         return redirect()->route('admin.expenses.index')->with(
             'success',
@@ -162,18 +154,36 @@ class ExpenseController extends Controller
 
     public function voucher(Expense $expense): StreamedResponse
     {
-        $disk = Storage::disk(self::VOUCHER_DISK);
+        $disk = Storage::disk(Expense::VOUCHER_DISK);
 
         abort_unless($expense->voucher_path && $disk->exists($expense->voucher_path), 404);
 
-        return $disk->response($expense->voucher_path);
+        return $disk->response($expense->voucher_path, headers: [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
-    private function deleteVoucher(Expense $expense): void
+    /** The model removes a replaced voucher; a new one is removed here if saving fails. */
+    private function save(Expense $expense, StoreExpenseRequest|UpdateExpenseRequest $request): Expense
     {
-        if ($expense->voucher_path) {
-            Storage::disk(self::VOUCHER_DISK)->delete($expense->voucher_path);
+        $data = Arr::except($request->validated(), 'voucher_file');
+
+        if ($request->hasFile('voucher_file')) {
+            $data['voucher_path'] = $request->file('voucher_file')->store('vouchers', Expense::VOUCHER_DISK);
         }
+
+        try {
+            $expense->fill($data)->save();
+        } catch (Throwable $e) {
+            if (isset($data['voucher_path'])) {
+                Storage::disk(Expense::VOUCHER_DISK)->delete($data['voucher_path']);
+            }
+
+            throw $e;
+        }
+
+        return $expense;
     }
 
     public function edit(Expense $expense): Response
@@ -214,16 +224,7 @@ class ExpenseController extends Controller
 
     public function update(UpdateExpenseRequest $request, Expense $expense): RedirectResponse
     {
-        $data = $request->validated();
-
-        if ($request->hasFile('voucher_file')) {
-            $this->deleteVoucher($expense);
-            $data['voucher_path'] = $request->file('voucher_file')->store('vouchers', self::VOUCHER_DISK);
-        }
-
-        unset($data['voucher_file']);
-
-        $expense->update($data);
+        $this->save($expense, $request);
 
         return redirect()->route('admin.expenses.index')->with(
             'success',
@@ -233,8 +234,6 @@ class ExpenseController extends Controller
 
     public function destroy(Expense $expense): RedirectResponse
     {
-        $this->deleteVoucher($expense);
-
         $title = $expense->title;
         $expense->delete();
 

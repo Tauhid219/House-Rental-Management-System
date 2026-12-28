@@ -128,6 +128,7 @@ test('guests go to the login of the area they opened', function () {
 test('staff are sent to the dashboard and tenants stay out of the admin area', function () {
     $this->actingAs(User::factory()->create())->get('/my')->assertRedirect('/dashboard');
 
+    $this->flushSession(); // another person, another browser
     $user = portalUser();
     $this->actingAs($user)->get('/dashboard')->assertForbidden();
     $this->get('/my/login')->assertRedirect('/my');

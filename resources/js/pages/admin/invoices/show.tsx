@@ -49,9 +49,6 @@ interface InvoiceDetailProps {
             id: number;
             name: string;
             phone: string;
-            email?: string;
-            nid_passport: string;
-            occupation?: string;
         };
         lease?: {
             start_date?: string;

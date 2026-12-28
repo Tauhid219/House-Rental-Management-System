@@ -464,7 +464,7 @@ It shows who created, changed, voided or deleted something, and when. For a chan
 ### 15.1 Add a staff member
 
 1. Open **System Users** and click **Add New User**.
-2. Write the name, email and a first password of at least 8 characters.
+2. Write the name, email and a first password of at least 12 characters.
 3. Choose the role, normally **manager**.
 4. Save, and tell them the password in person. Ask them to change it.
 
@@ -472,7 +472,7 @@ It shows who created, changed, voided or deleted something, and when. For a chan
 
 Give each person their own account. Shared accounts make the audit log useless.
 
-When someone leaves the job, click **Active** in their row to make the account inactive. They cannot sign in, and their old records stay. You cannot turn off or delete your own account. Tenants also appear in this list, but manage them from **Portal access**.
+When someone leaves the job, click **Active** in their row to make the account inactive. They cannot sign in, and their old records stay. Staff accounts cannot be deleted, and you cannot turn off your own. Tenants also appear in this list, but manage them from **Portal access**.
 
 ### 15.2 Change what a role may do
 

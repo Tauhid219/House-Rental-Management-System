@@ -9,10 +9,12 @@ use App\Models\Flat;
 use App\Models\Lease;
 use App\Models\Tenant;
 use App\Support\DocumentNumber;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,7 +22,7 @@ class AdvanceInvoiceController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = AdvanceInvoice::query()->with(['tenant', 'flat', 'lease', 'receivedBy']);
+        $query = AdvanceInvoice::query()->with(['tenant:id,name,phone', 'flat:id,flat_number,floor', 'receivedBy:id,name']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -72,12 +74,12 @@ class AdvanceInvoiceController extends Controller
     {
         $preselectedLeaseId = $request->input('lease_id');
 
-        $activeLeases = Lease::with(['tenant', 'flat'])
+        $activeLeases = Lease::with(['tenant:id,name', 'flat'])
             ->where('status', 'active')
             ->get();
 
         $allTenants = Tenant::where('status', 'active')
-            ->select(['id', 'name', 'phone', 'nid_passport'])
+            ->select(explode(',', Tenant::receiptColumns($request->user())))
             ->orderBy('name')
             ->get();
 
@@ -101,9 +103,13 @@ class AdvanceInvoiceController extends Controller
         $flat = Flat::findOrFail($data['flat_id']);
 
         $advanceInvoice = DB::transaction(function () use ($data, $flat) {
+            if (! empty($data['lease_id'])) {
+                $this->raiseAdvance($data['lease_id'], (float) $data['amount']);
+            }
+
             $advanceNo = DocumentNumber::next(AdvanceInvoice::class, 'advance_no', 'ADV-'.now()->format('Ym').'-', 4);
 
-            $invoice = AdvanceInvoice::create([
+            return AdvanceInvoice::create([
                 'advance_no' => $advanceNo,
                 'lease_id' => $data['lease_id'] ?? null,
                 'tenant_id' => $data['tenant_id'],
@@ -121,16 +127,6 @@ class AdvanceInvoiceController extends Controller
                 'received_by_user_id' => Auth::id(),
                 'notes' => $data['notes'] ?? null,
             ]);
-
-            // If lease is linked, update advance_paid in lease
-            if (! empty($data['lease_id'])) {
-                $lease = Lease::find($data['lease_id']);
-                if ($lease) {
-                    $lease->increment('advance_paid', (float) $data['amount']);
-                }
-            }
-
-            return $invoice;
         });
 
         return redirect()->route('admin.advance-invoices.show', $advanceInvoice->id)->with(
@@ -139,9 +135,30 @@ class AdvanceInvoiceController extends Controller
         );
     }
 
-    public function show(AdvanceInvoice $advanceInvoice): Response
+    /** Call inside a transaction: the lease row stays locked until the receipt is saved too. */
+    private function raiseAdvance(int $leaseId, float $amount): void
     {
-        $advanceInvoice->load(['tenant', 'flat', 'lease', 'receivedBy']);
+        $lease = Lease::whereKey($leaseId)->lockForUpdate()->firstOrFail();
+        $advance = round((float) $lease->advance_paid + $amount, 2);
+
+        if ($lease->status !== 'active') {
+            throw ValidationException::withMessages(['lease_id' => "Lease #{$lease->id} is closed and can take no more advance."]);
+        }
+        if ($advance > (float) Money::MAX) {
+            throw ValidationException::withMessages(['amount' => 'The lease\'s total advance would be too large.']);
+        }
+
+        $lease->update(['advance_paid' => $advance]);
+    }
+
+    public function show(Request $request, AdvanceInvoice $advanceInvoice): Response
+    {
+        $advanceInvoice->load([
+            'tenant:'.Tenant::receiptColumns($request->user()),
+            'flat:id,flat_number,floor,bedrooms',
+            'lease:id,start_date,agreed_monthly_rent',
+            'receivedBy:id,name',
+        ]);
 
         return Inertia::render('admin/advance-invoices/show', [
             'advanceInvoice' => $advanceInvoice,
